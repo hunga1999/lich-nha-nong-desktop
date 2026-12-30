@@ -14,7 +14,7 @@ jobs:
         include:
           - { os: windows-latest, name: windows, args: "--bundles nsis" }
           # Mot ban chay duoc ca may Intel va Apple Silicon
-          - { os: macos-latest, name: mac, args: "--target universal-apple-darwin --bundles app,dmg" }
+          - { os: macos-15, name: mac, args: "--target universal-apple-darwin --bundles app,dmg" }
           # Ubuntu cu nhat con ho tro de goi chay duoc tren nhieu ban Linux
           - { os: ubuntu-22.04, name: linux, args: "--bundles deb,rpm,appimage" }
     runs-on: ${{ matrix.os }}
