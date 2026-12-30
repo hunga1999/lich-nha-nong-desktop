@@ -1,35 +1,38 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Hướng dẫn cho Claude Code (claude.ai/code) khi làm việc với mã nguồn trong repo này.
 
-"Lịch Nhà Nông" for Windows, macOS and Linux: a Tauri 2 app that mirrors the Android app (repo `lich-nha-nong`, expected at `../untitled`). The Android version is the reference for wording, layout, colours and rules.
+"Lịch Nhà Nông" cho Windows, macOS và Linux: app Tauri 2 làm theo bản Android (repo `lich-nha-nong`, đặt ở `../untitled`). Bản Android là chuẩn về câu chữ, bố cục, màu sắc và cách tính.
 
-## Commands
+## Lệnh
 
 ```bash
 npm ci
-npm test                                        # node --test, pure logic only
-node --test --test-name-pattern "tiết khí"      # one test
+npm test                                        # node --test, chỉ thử phần logic
+node --test --test-name-pattern "tiết khí"      # chạy một test
 cargo test --manifest-path src-tauri/Cargo.toml
-npm run dev                                     # run the app
-npm run build                                   # installers for the current OS
-npm run du-lieu                                 # regenerate src/js/du-lieu.js from the Android sources
+npm run dev                                     # chạy app
+npm run build                                   # tạo bộ cài cho hệ điều hành đang dùng
+npm run du-lieu                                 # sinh lại src/js/du-lieu.js từ mã nguồn Android
 ```
 
-The UI also runs in a plain browser from any static server rooted at `src/`: `index.html#weather`, `widget.html#bloc`. State then lives in `localStorage` instead of Rust.
+Giao diện cũng chạy được trong trình duyệt thường, từ bất kỳ máy chủ tệp tĩnh nào có gốc là `src/`: `index.html#weather`, `widget.html#bloc`. Khi đó dữ liệu nằm trong `localStorage` thay vì Rust.
 
-## Conventions
+Đẩy tag `v*` lên GitHub thì Actions tự build cả ba hệ điều hành.
 
-- Code comments are Vietnamese without diacritics; user-facing text is Vietnamese with diacritics.
-- No bundler and no runtime npm dependencies: `src/` is served as is, and Tauri is reached through `window.__TAURI__`.
-- Never edit `src/js/du-lieu.js` by hand.
+## Quy ước
 
-## Architecture
+- Ghi chú trong code viết tiếng Việt không dấu; chữ hiện cho người dùng viết tiếng Việt có dấu.
+- Không đóng gói và không có thư viện npm lúc chạy: `src/` được dùng nguyên như vậy, gọi Tauri qua `window.__TAURI__`.
+- Không sửa tay `src/js/du-lieu.js`.
+- Phiên bản ghi ở hai chỗ, phải khớp nhau: `src-tauri/Cargo.toml` và `src-tauri/tauri.conf.json`.
 
-- **State**: `src/js/kho.js` holds every setting and data key. Saving goes through the Rust command `state_save` (one JSON file per whitelisted key in `src-tauri/src/kho.rs`), which emits `state` to all windows; each window ignores its own echo. A new key must be added to `KEYS` in both files.
-- **Only the main window** fetches weather and sends notifications, even while hidden. Rust emits `tick` every 20 seconds because hidden pages have their timers throttled. Widgets only read state.
-- **Weather**: the raw Open-Meteo JSON is stored; `parseWeather()` reads it relative to the current time, so an offline app still shows the right hours.
-- **Widgets** (`src-tauri/src/widget.rs`): one borderless transparent window per widget, labelled `w-<kind>-<id>`; `src/js/widget.js` draws all six kinds. On Windows the window is owned by Progman so that Win+D keeps it visible. A loop recreates any missing widget window, so removing one must first take it off the list.
-- Create windows only from async commands or other threads: doing it on the main thread deadlocks on Windows.
-- **Look**: `src/js/hinh-nen.js` decides the wallpaper (`chosen` applies holidays, `effective` also resolves the random picture), then derives text colours and widget backgrounds from it.
-- Do not use `image.decode()` without a timeout: it never settles in a covered window.
+## Kiến trúc
+
+- **Trạng thái**: `src/js/kho.js` giữ mọi cài đặt và khóa dữ liệu. Lưu qua lệnh Rust `state_save` (mỗi khóa trong danh sách cho phép ở `src-tauri/src/kho.rs` là một tệp JSON), lệnh này phát sự kiện `state` tới mọi cửa sổ; cửa sổ vừa lưu tự bỏ qua sự kiện của chính nó. Khóa mới phải thêm vào `KEYS` ở cả hai tệp.
+- **Chỉ cửa sổ chính** tải thời tiết và gửi thông báo, kể cả khi đang ẩn. Rust phát `tick` mỗi 20 giây vì trang bị ẩn thì đồng hồ của nó chạy chậm lại. Widget chỉ đọc dữ liệu.
+- **Thời tiết**: lưu nguyên JSON của Open-Meteo; `parseWeather()` đọc theo giờ hiện tại, nên mất mạng vẫn hiện đúng giờ.
+- **Widget** (`src-tauri/src/widget.rs`): mỗi widget là một cửa sổ trong suốt không viền, nhãn `w-<loại>-<số>`; `src/js/widget.js` vẽ cả sáu loại. Trên Windows, cửa sổ nhận Progman làm chủ để bấm Win+D vẫn còn. Có vòng lặp dựng lại cửa sổ widget nào bị mất, nên muốn gỡ thì phải bỏ nó khỏi danh sách trước.
+- Chỉ tạo cửa sổ từ lệnh async hoặc luồng khác: tạo ngay trên luồng chính thì Windows bị treo.
+- **Hình thức**: `src/js/hinh-nen.js` chọn hình nền (`chosen` áp dụng ngày lễ, `effective` xử lý thêm ảnh ngẫu nhiên), rồi suy ra màu chữ và nền widget.
+- Không dùng `image.decode()` mà thiếu giới hạn thời gian: cửa sổ bị che thì nó không bao giờ xong.
