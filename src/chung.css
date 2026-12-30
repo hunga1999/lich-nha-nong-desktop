@@ -1,0 +1,12 @@
+/* Dung chung cho app va widget */
+:root { --ink: #fff; --gold: #ffe082; --size: 1; --event: #ff8a65; --muted: color-mix(in srgb, var(--ink) 78%, transparent); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { font-size: calc(16px * var(--size)); }
+body { margin: 0; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", sans-serif; color: var(--ink); -webkit-user-select: none; user-select: none; cursor: default; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+p { margin: 0; }
+.gold { color: var(--gold); }
+.weekend { color: var(--weekend); }
+.holiday { color: var(--holiday); }
+.festival { color: var(--festival); }

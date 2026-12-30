@@ -1,0 +1,14 @@
+{
+  "name": "lich-nha-nong-desktop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "du-lieu": "node tools/sinh-du-lieu.mjs",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

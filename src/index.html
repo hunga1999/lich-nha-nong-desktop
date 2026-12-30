@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lịch Nhà Nông</title>
+  <link rel="icon" href="img/icon-192.png">
+  <link rel="stylesheet" href="chung.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div id="stage">
+    <main id="calendar" class="page">
+      <div class="row two">
+        <button id="add" class="card pillbox">+ Thêm ngày</button>
+        <button id="showEvents" class="card pillbox">Danh sách</button>
+      </div>
+      <div class="monthbar">
+        <button id="prev" class="arrow" aria-label="Tháng trước">‹</button>
+        <button id="monthTitle" class="headline" aria-label="Chọn tháng, năm"></button>
+        <button id="next" class="arrow" aria-label="Tháng sau">›</button>
+      </div>
+      <div class="card month">
+        <div class="week"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span class="weekend">T7</span><span class="weekend">CN</span></div>
+        <div id="grid"></div>
+      </div>
+      <button id="goToday" class="card pillbox">Về hôm nay</button>
+      <div id="detail" class="card text"></div>
+      <button id="addForDay" class="card pillbox"></button>
+      <div id="monthHolidays" class="card text"></div>
+    </main>
+
+    <main id="weather" class="page">
+      <div id="staleBox" class="card text" hidden><div id="staleText" class="gold"></div><button id="retry" class="choice wide">Thử lại</button></div>
+      <header id="header">
+        <div id="placeBox">
+          <button id="place" class="headline">Lịch Nhà Nông</button>
+          <div id="clock" class="headline"></div>
+          <div id="lunar" class="headline"></div>
+        </div>
+        <div id="weatherBox">
+          <div id="hero"><img id="icon" alt=""><div id="temp" class="headline"></div></div>
+          <div id="description" class="headline"></div>
+          <div id="status" class="headline" role="status"></div>
+        </div>
+      </header>
+      <div id="emptyBox" class="card text">
+        <p>Chưa có thời tiết. Bạn chọn nơi muốn xem (cần có mạng):</p>
+        <button id="useLocation" class="choice wide">📍 Dùng vị trí của tôi</button>
+        <button id="pickPlace" class="choice wide">🔍 Tự chọn địa điểm</button>
+      </div>
+      <div id="artSpace"></div>
+      <div id="forecast">
+        <div id="advice" class="card text"></div>
+        <div class="row three">
+          <div class="card stat"><b id="feels"></b><small>Cảm giác</small></div>
+          <div class="card stat"><b id="humidity"></b><small>Độ ẩm</small></div>
+          <div class="card stat"><b id="wind"></b><small>Gió km/h</small></div>
+        </div>
+        <div id="air" class="card text"></div>
+        <button id="tomorrow" class="card line"></button>
+        <h2>24 giờ tới</h2>
+        <div id="hours" class="card scroller"></div>
+        <h2>Nhiệt độ và khả năng mưa</h2>
+        <div class="card"><svg id="chart" viewBox="0 0 360 150" role="img"></svg></div>
+        <h2>7 ngày tới</h2>
+        <div id="days" class="card list"></div>
+      </div>
+    </main>
+
+    <main id="settings" class="page">
+      <h2>Widget trên màn hình</h2>
+      <button id="addWidget" class="card pillbox">Thêm widget ra màn hình</button>
+      <p class="note">Kéo để đổi chỗ, kéo mép để đổi cỡ, chuột phải để gỡ.</p>
+      <h2>Chạy nền</h2>
+      <div class="card list">
+        <label class="line"><span>Khởi động cùng máy</span><input type="checkbox" id="autostart" class="switch"></label>
+        <p class="note">Đóng cửa sổ này thì app vẫn chạy nền để cập nhật widget và nhắc bạn. Muốn tắt hẳn: bấm chuột phải vào biểu tượng ở khay hệ thống, chọn “Thoát hẳn”.</p>
+      </div>
+      <h2>Thông báo</h2>
+      <div class="card list">
+        <label class="line"><span>Báo khi sắp mưa</span><input type="checkbox" data-switch="rainAlert" class="switch"></label>
+        <label class="line"><span>Bản tin buổi sáng</span><input type="checkbox" data-switch="morningNews" class="switch"></label>
+        <button id="notifyTimeRow" class="line"><span>Giờ gửi thông báo</span><b id="notifyTime" class="gold"></b></button>
+        <button id="notifyTest" class="line"><span>Nhắc không hiện? Gửi thử một thông báo</span><b class="gold">Thử ›</b></button>
+      </div>
+      <h2>Nhắc nhở</h2>
+      <div class="card list">
+        <label class="line"><span>Nhắc mùng 1, rằm, ngày cần nhớ</span><input type="checkbox" data-switch="lunarReminder" class="switch"></label>
+        <button id="remindDaysRow" class="line"><span>Nhắc trước ngày cần nhớ</span><b id="remindDays" class="gold"></b></button>
+      </div>
+      <h2>Giao diện</h2>
+      <div class="card choices" data-setting="style"><button data-value="normal">Bình thường</button><button data-value="clear">Kính trong</button><button data-value="frost">Kính mờ</button></div>
+      <h2>Cỡ chữ trong app</h2>
+      <div class="card choices" data-setting="appText"><button data-value="0">Nhỏ</button><button data-value="1">Vừa</button><button data-value="2">Lớn</button></div>
+      <h2>Cỡ chữ widget</h2>
+      <div class="card choices" data-setting="widgetText"><button data-value="0">Nhỏ</button><button data-value="1">Vừa</button><button data-value="2">Lớn</button></div>
+      <h2>Hình nền</h2>
+      <div id="wallpapers" class="card scroller"></div>
+      <input id="photo" type="file" accept="image/*" hidden>
+      <div class="row two">
+        <button id="randomNext" class="card pillbox">Ảnh ngẫu nhiên</button>
+        <button id="openGallery" class="card pillbox"></button>
+      </div>
+      <div class="card list">
+        <label class="line"><span>Tự đổi ảnh mỗi ngày</span><input type="checkbox" id="random" class="switch"></label>
+        <p id="wallpaperHint" class="note"></p>
+      </div>
+      <div class="card list"><label class="line"><span>Tự đổi nền theo ngày lễ</span><input type="checkbox" data-switch="followHolidays" class="switch"></label></div>
+      <h2>Màu chữ</h2>
+      <p class="note">Chạm vào ô tròn để đổi màu chữ</p>
+      <div id="textColors" class="card swatches"></div>
+      <h2>Hiệu ứng chữ</h2>
+      <div class="card choices" data-setting="effect"><button data-value="none">Không</button><button data-value="shadow">Bóng</button><button data-value="glow">Phát sáng</button><button data-value="gradient">Chuyển sắc</button></div>
+      <h2>Màu lịch</h2>
+      <p class="note">Chạm vào từng dòng để chọn màu</p>
+      <div id="calendarColors" class="card list"></div>
+      <button id="reset" class="card pillbox">Đưa màu và cỡ chữ về mặc định</button>
+      <h2>Tự cập nhật mỗi</h2>
+      <div class="card choices" data-setting="interval"><button data-value="15">15 phút</button><button data-value="30">30 phút</button><button data-value="45">45 phút</button><button data-value="60">60 phút</button></div>
+      <button id="refresh" class="pillbox solid">Làm mới</button>
+      <p class="note center">Dữ liệu: open-meteo.com<br><b>Tác giả: Nguyễn Đức Hưng</b></p>
+    </main>
+  </div>
+
+  <nav class="card choices" aria-label="Chuyển màn hình">
+    <button data-tab="calendar">Lịch</button><button data-tab="weather">Thời tiết</button><button data-tab="settings">Cài đặt</button>
+  </nav>
+
+  <dialog id="box"><form method="dialog"><h2 id="boxTitle"></h2><div id="boxBody"></div><div id="boxButtons" class="buttons"></div></form></dialog>
+
+  <dialog id="eventDialog">
+    <form id="eventForm">
+      <h2 id="eventTitle"></h2>
+      <div class="row" id="presets"></div>
+      <input id="name" maxlength="60" placeholder="Tên, ví dụ: Giỗ ông" aria-label="Tên" autocomplete="off">
+      <div class="row two" id="kind"><button type="button" class="choice" data-kind="lunar">Âm lịch</button><button type="button" class="choice" data-kind="solar">Dương lịch</button></div>
+      <div class="row two"><select id="day" aria-label="Ngày"></select><select id="month" aria-label="Tháng"></select></div>
+      <label class="check"><input type="checkbox" id="yearly"> Lặp lại hằng năm</label>
+      <p id="eventNote" class="note"></p>
+      <div class="buttons"><button type="button" id="eventCancel">Hủy</button><button>Lưu</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="galleryDialog"><h2 id="galleryTitle"></h2><div id="gallery"></div><div class="buttons"><button id="galleryClose">Đóng</button></div></dialog>
+
+  <dialog id="pickDialog">
+    <form method="dialog">
+      <h2 id="pickTitle"></h2>
+      <div id="preview">Hà Nội 25°</div>
+      <p class="note center">Chạm vào màu bạn thích, rồi bấm “Dùng màu này”</p>
+      <div id="swatches" class="swatches"></div>
+      <details>
+        <summary>Tùy chỉnh thêm</summary>
+        <canvas id="wheel" aria-label="Vòng chọn màu"></canvas>
+        <label class="bar">A<input type="range" id="bar-a" min="64" max="255"><span id="value-a"></span></label>
+        <label class="bar">R<input type="range" id="bar-r" min="0" max="255"><span id="value-r"></span></label>
+        <label class="bar">G<input type="range" id="bar-g" min="0" max="255"><span id="value-g"></span></label>
+        <label class="bar">B<input type="range" id="bar-b" min="0" max="255"><span id="value-b"></span></label>
+        <input id="hex" maxlength="9" aria-label="Mã màu ARGB">
+      </details>
+      <div class="buttons"><button value="reset" id="pickReset">Mặc định</button><button value="cancel">Hủy</button><button value="use">Dùng màu này</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
