@@ -1,6 +1,6 @@
 [package]
 name = "lich-nha-nong"
-version = "1.0.0"
+version = "1.0.1"
 description = "Lịch âm dương và thời tiết, có widget trên màn hình máy tính"
 authors = ["Nguyễn Đức Hưng"]
 license-file = "../LICENSE"
