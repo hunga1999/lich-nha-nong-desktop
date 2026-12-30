@@ -47,4 +47,4 @@ Bản cho cả ba hệ điều hành được build bằng GitHub Actions (tab A
 
 - Thời tiết: [open-meteo.com](https://open-meteo.com)
 - Thuật toán âm lịch: Hồ Ngọc Đức
-- Tác giả: Nguyễn Đức Hưng. Giấy phép [MIT](LICENSE).
+- Tác giả: Nguyễn Đức Hưng. Miễn phí cho mọi người dùng, **không được dùng để kiếm tiền**. Dùng lại mã nguồn phải ghi công khai tên tác giả. Xem [giấy phép](GIAY-PHEP.md).
