@@ -33,7 +33,17 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: cargo test --manifest-path src-tauri/Cargo.toml
-      - run: npx tauri build ${{ matrix.args }}
+      # May Mac cua GitHub hay ket luc dong goi .dmg ("Resource busy"): go o dia ra roi thu lai
+      - shell: bash
+        run: |
+          for i in 1 2 3 4; do
+            npx tauri build ${{ matrix.args }} && exit 0
+            [ "${{ matrix.name }}" = mac ] || exit 1
+            sleep 20
+            for d in $(hdiutil info | grep -oE '^/dev/disk[0-9]+' | sort -u); do hdiutil detach "$d" -force || true; done
+            rm -f src-tauri/target/universal-apple-darwin/release/bundle/macos/rw.*.dmg
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: lich-nha-nong-${{ matrix.name }}
