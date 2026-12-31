@@ -1,7 +1,7 @@
 // Ba kieu nen dac: Giay do, Toan canh, Son mai. Mau chu co dinh, tranh co cho rieng o dau trang.
 // Ban web chep nguyen tep nay cung kieu.css, dung sua ben do.
 import { KIEU, NEO, CANH, TOI } from './bo-mau.js';
-import { isWarm } from './hieu-ung.js';
+import { isWarm } from './troi.js';
 import { toArgb, fromArgb, luminance } from './mau.js';
 
 export const skinOf = (style) => KIEU[style] ?? null;

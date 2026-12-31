@@ -119,6 +119,11 @@ export async function look(weather, s = kho.settings()) {
     holiday: palette?.[3] ?? '#ff8a80',
     festival: palette?.[4] ?? '#80deea',
     bands: info?.bands ?? null,
+    // Canh cho giot nuoc be cong, phai khop voi app va widget ben duoi
+    behind: key !== 'auto' ? { url: source(key), y: HOLIDAY_KEYS.includes(key) ? 0.36 : 0.5, dim: d, veil: [[0, top[0]], [0.18, top[1]], [0.45, top[2]]] }
+      : s.style === 'normal' ? { colors: NEN.tron[now] }
+        : { colors: blobs.slice(0, 3), blobs: [[0.82, 0.82, 220, blobs[7], blobs[8]], [0.06, 0.48, 230, blobs[5], blobs[6]], [0.88, 0.14, 260, blobs[3], blobs[4]]] },
+    widgetBehind: { colors: info ? info.bands.map((b) => rgba(b, 1)) : NEN[s.style][now] },
     app: key !== 'auto' ? `linear-gradient(${top[0]}, ${top[1]} 18%, ${top[2]} 45%), linear-gradient(${d}, ${d}), url("${source(key)}") center ${HOLIDAY_KEYS.includes(key) ? '36%' : '50%'} / cover`
       : s.style === 'normal' ? `linear-gradient(${NEN.tron[now].join(',')})`
         : `radial-gradient(circle 260px at 88% 14%, ${blobs[3]}, ${blobs[4]}), radial-gradient(circle 230px at 6% 48%, ${blobs[5]}, ${blobs[6]}), radial-gradient(circle 220px at 82% 82%, ${blobs[7]}, ${blobs[8]}), linear-gradient(${blobs.slice(0, 3).join(',')})`,
@@ -141,6 +146,8 @@ async function skinLook(weather, s, key) {
     // Toan canh lay mau ngay can nho theo anh; Giay do va Son mai co mau rieng
     event: s.style === 'scene' ? eventFrom(own?.[4] ?? '#80deea', today) : skin.event,
     art: { url, anchor, light: lightOf(key, holiday, code, isDay) },
+    behind: { url, anchor },
+    widgetBehind: s.style === 'scene' && info ? { url, anchor, dim: veil } : { colors: [skin.background, skin.background] },
     app: skin.background,
     widget: s.style === 'scene' && info ? `linear-gradient(${veil}, ${veil}), url("${url}") 50% ${cropAt(info.ratio, anchor, innerWidth, innerHeight)}% / cover` : skin.background,
   };

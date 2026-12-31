@@ -4,6 +4,8 @@
 /* Nang, mua, sao, suong: kieu nen anh ve kin man hinh sau cac the, kieu nen dac ve trong o tranh */
 .sky { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .art .sky { position: absolute; z-index: auto; }
+/* Nuoc mua tren mep cac the */
+.rim { position: fixed; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 .styles { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
 .styles button { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding: 0.5rem 0.2rem; border-radius: 1rem; }

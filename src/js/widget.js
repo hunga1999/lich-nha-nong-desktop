@@ -7,6 +7,8 @@ import { describe, iconUrl, iconName, airLevel, parseWeather } from './thoi-tiet
 import { onFill } from './mau.js';
 import { readable } from './kieu.js';
 import { $, el, text } from './dom.js';
+import { skyStill } from './hieu-ung.js';
+import { skyOf } from './troi.js';
 
 await kho.open();
 // Nhan cua so dang "w-<loai>-<so>"; mo bang trinh duyet thi lay tu dau thang: widget.html#bloc
@@ -31,6 +33,7 @@ function browse(reset) {
 
 // ---------- Thoi tiet ----------
 const STALE = 2 * 60 * 60 * 1000;
+let skyLayer = null;
 function renderWeather() {
   const now = new Date(), today = L.today(now), zoom = [0.85, 1, 1.15][kho.settings().widgetText], large = zoom > 1;
   const tier = innerHeight < 150 ? 0 : innerHeight < 175 ? 1 : 2;
@@ -61,7 +64,16 @@ function renderWeather() {
     box.append(tips, air);
   }
   box.onclick = () => open({ tab: 'weather' });
-  root.replaceChildren(el('div', { className: 'glass' }, box));
+  const glass = el('div', { className: 'glass' }, box);
+  root.replaceChildren(glass);
+  // Giu canh cu cho toi khi ve xong canh moi, khoi nhay moi phut
+  if (w && skyLayer) glass.prepend(skyLayer);
+  if (w) skyStill(skyOf(w), theme.widgetBehind, glass.clientWidth, glass.clientHeight, Math.floor(w.at / 60000)).then((layer) => {
+    if (!glass.isConnected) return;
+    skyLayer?.remove();
+    skyLayer = layer;
+    if (layer) glass.prepend(layer);
+  }, (error) => console.warn('Khong ve duoc hieu ung widget', error));
   // Thieu cho thi bot loi nhac truoc, khong de cau bi cat ngang
   const over = () => box.scrollHeight > box.clientHeight + 1;
   while (tips?.childNodes.length > 1 && over()) tips.lastChild.remove();

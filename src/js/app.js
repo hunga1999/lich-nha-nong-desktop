@@ -3,6 +3,7 @@ import * as kho from './kho.js';
 import * as H from './hinh-nen.js';
 import { preview, readable, showArt } from './kieu.js';
 import { showSky, pauseSky } from './hieu-ung.js';
+import { skyOf } from './troi.js';
 import { TRANH, HINH } from './du-lieu.js';
 import { advice } from './loi-nhac.js';
 import { describe, iconUrl, airLevel, fetchWeather, parseWeather, searchPlace } from './thoi-tiet.js';
@@ -55,7 +56,8 @@ async function applyTheme() {
   document.body.classList.toggle('festive', occasion && !theme.skin);
   document.body.classList.toggle('tall', occasion && !!theme.skin);
   showArt(theme.art);
-  showSky(weather?.expired ? null : weather, !!theme.skin);
+  // Tranh dem thuong da co trang san
+  showSky(skyOf(weather, { lunarDay: theme.behind.url ? 0 : L.lunar(L.today()).day }), !!theme.skin, theme.behind);
 }
 async function renderAll() {
   weather = parseWeather(kho.forecast());

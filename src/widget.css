@@ -12,6 +12,10 @@ body { font-size: 12px; line-height: 1.28; }
 
 .weather { height: 100%; padding: 6px 16px; display: flex; flex-direction: column; justify-content: safe center; overflow: hidden; cursor: pointer; }
 .weather > * { flex: 0 0 auto; }
+/* Hieu ung troi: mot khung hinh dung yen duoi chu */
+.glass:has(> .sky-still) { position: relative; }
+.sky-still { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
+.sky-still + .weather { position: relative; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .left > *, .right > * { white-space: nowrap; }
 .lunar { color: var(--lunar); }

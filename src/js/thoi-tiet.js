@@ -1,5 +1,6 @@
 // Tai va doc du bao Open-Meteo. Giu nguyen du lieu goc, moi lan doc tinh lai theo gio hien tai nhu ban Android:
 // mat mang vai hom van con du bao, qua 3 tieng thi so do cu duoc thay bang du bao cua gio nay.
+import { isWet } from './troi.js';
 import { joinPlace } from './dia-danh.js';
 
 const STALE = 3 * 60 * 60 * 1000;
@@ -52,7 +53,7 @@ export async function fetchWeather(place) {
   const at = `latitude=${place.lat}&longitude=${place.lon}&timezone=auto`;
   const [data, air] = await Promise.all([
     getJson(`${API}?${at}&forecast_days=10`
-      + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m'
+      + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_gusts_10m'
       + '&hourly=temperature_2m,weather_code,is_day,precipitation_probability,relative_humidity_2m,apparent_temperature,wind_speed_10m'
       + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,apparent_temperature_max,wind_speed_10m_max,uv_index_max,sunrise,sunset'),
     getJson(`${AIR}?${at}&current=us_aqi,pm2_5`).catch(() => null),
@@ -88,10 +89,13 @@ export function parseWeather(record, now = Date.now()) {
     hours: all.filter((item) => item.date === date) })).filter((item) => item.date >= today);
   const isForecast = now - record.at > STALE, hour = isForecast ? hours[0] : null;
   const reading = (name) => round(hour ? h[name][first] : current[name]);
+  const code = hour?.code ?? current.weather_code;
   return {
     place: record.name, at: record.at, isForecast, expired: !days.length || !hours.length,
     temp: reading('temperature_2m'), feels: reading('apparent_temperature'), humidity: reading('relative_humidity_2m'),
-    wind: reading('wind_speed_10m'), code: hour?.code ?? current.weather_code, isDay: hour?.isDay ?? current.is_day === 1,
+    wind: reading('wind_speed_10m'), code, isDay: hour?.isDay ?? current.is_day === 1,
+    gust: isForecast ? 0 : round(current.wind_gusts_10m), // ban ghi cu khong co
+    justRained: !isWet(code) && first >= 0 && all.slice(Math.max(0, first - 2), first + 1).some((item) => isWet(item.code)),
     // Chat luong khong khi khong co du bao, so cu thi bo
     air: isForecast || record.air?.us_aqi == null ? null : { aqi: Math.round(record.air.us_aqi), pm25: round(record.air.pm2_5) },
     hours, days,

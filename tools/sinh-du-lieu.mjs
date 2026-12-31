@@ -128,3 +128,22 @@ export const DEP = ${JSON.stringify(DEP, null, 1)};
 `;
 writeFileSync(join(here, '../src/js/du-lieu.js'), out);
 console.log(`${TRANH.length} tranh, ${HINH.length} hinh nen, ${Object.keys(MAU).length} bo mau, ${TUC_NGU.length} cau, nhac ${Object.keys(NHAC)}, dep ${Object.keys(DEP)}`);
+
+// Hieu ung troi: doi shader cua Android (AGSL) sang WebGL, de ba ban luon ve giong nhau
+const agsl = between(kotlin('SkyShader'), 'const val CODE = """', '"""').split('\n').map((line) => line.slice(12)).join('\n').trim();
+const glsl = agsl
+  .replace(/uniform shader (\w+);/g, 'uniform sampler2D $1Map;')
+  .replace(/\b(photo|blurred)\.eval\(/g, '$1At(')
+  .replace(/\bhalf4 main\(float2 p\) \{/, 'void main() {\n    vec2 p = vec2(gl_FragCoord.x, screenHeight - gl_FragCoord.y);')
+  // Trinh duyet dich ca shader mat hon 10 giay; moi lan chi dich dung hieu ung dang can (hang so do kinh-mua.js dien)
+  .replace('uniform float kind;\n', '')
+  .replace('if (gale > 0.0) o = leaves', 'if (GALE) o = leaves').replace('if (gale > 0.0) {', 'if (GALE) {')
+  .replace('if (rain > 0.0 || wet > 0.5) o = pane', 'if (PANE) o = pane')
+  // Cua so khong co thanh trang thai nen khong can mo dan o mep
+  .replace(/float edge = mix\(1\.0, smoothstep.*\n/, 'float edge = 1.0;\n')
+  .replace(/return half4\(half3\((.*)\), half\(o\.a\)\);/, 'result = vec4($1, o.a);')
+  .replace(/\b(?:float|half)([234])\b/g, 'vec$1')
+  .replace(/(uniform sampler2D blurredMap;\n)/, '$1uniform float screenHeight;\nout vec4 result;\nvec4 photoAt(vec2 p) { return textureLod(photoMap, p / (size * density), 0.0); }\nvec4 blurredAt(vec2 p) { return textureLod(blurredMap, p / (size * density), 0.0); }\n');
+for (const need of ['if (GALE) o', 'if (GALE) {', 'if (PANE) o', 'textureLod(photoMap']) if (!glsl.includes(need)) throw new Error(`Shader Android da doi, khong tim thay: ${need}`);
+for (const left of ['uniform float kind', 'half', '.eval(', 'uniform shader']) if (glsl.includes(left)) throw new Error(`Shader con sot cu phap Android: ${left}`);
+writeFileSync(join(here, '../src/js/troi-shader.js'), `// Tep nay do tools/sinh-du-lieu.mjs sinh ra tu SkyShader.kt cua ban Android, dung sua tay.\nexport const SHADER = ${JSON.stringify(`precision highp float;\n${glsl}\n`).replaceAll('\\n', '\\n\\\n')};\n`);
