@@ -2,6 +2,7 @@
 import * as L from './lich.js';
 import { TRANH, HINH, MAU, NEN } from './du-lieu.js';
 import { luminance, toArgb, fromArgb, toHsv, fromHsv, eventFrom } from './mau.js';
+import { skinOf, skyPicture, anchorOf, cropAt, lightOf, paintSkin } from './kieu.js';
 import * as kho from './kho.js';
 import { sky } from './thoi-tiet.js';
 
@@ -85,7 +86,7 @@ export async function measure(key) {
   };
   const [h, s] = toHsv([255, ...average(0, height / 2)]);
   const ink = s < 0.15 ? '#ffffff' : h < 45 || h > 335 ? '#ffe082' : fromArgb([255, ...fromHsv([(h + 180) % 360, 0.32, 1])]);
-  const result = { bands: [0, 1, 2].map((i) => average(height * i / 3, height * (i + 1) / 3)), ink };
+  const result = { ratio: image.naturalHeight / image.naturalWidth, bands: [0, 1, 2].map((i) => average(height * i / 3, height * (i + 1) / 3)), ink };
   if (measured.size > 8) measured.clear();
   measured.set(id, result);
   return result;
@@ -94,6 +95,7 @@ export async function measure(key) {
 /** Moi thu can de ve: mau chu, mau lich, nen app, nen widget. */
 export async function look(weather, s = kho.settings()) {
   let key = effective(s);
+  if (skinOf(s.style)) return skinLook(weather, s, key);
   let info = null;
   if (key !== 'auto') {
     info = await measure(key).catch(() => null);
@@ -125,18 +127,39 @@ export async function look(weather, s = kho.settings()) {
   };
 }
 
+/** Kieu nen dac: mau lay theo bo mau cua kieu, luon can mot buc tranh. */
+async function skinLook(weather, s, key) {
+  const skin = skinOf(s.style), { code = 0, isDay = new Date().getHours() >= 6 && new Date().getHours() < 18 } = weather ?? {};
+  if (key === 'auto') key = skyPicture(code, isDay);
+  let info = await measure(key).catch(() => null);
+  if (!info) info = await measure(key = 'halong').catch(() => null); // anh cua nguoi dung hong hoac bi mat
+  const own = paletteOf(key), today = s.todayColor || skin.accent, anchor = anchorOf(key), url = source(key);
+  const holiday = HOLIDAY_KEYS.includes(key), veil = `${skin.background}a8`;
+  return {
+    key, skin, today, bands: null, ink: skin.ink, auto: skin.ink, weekday: skin.ink, weekend: skin.weekend, holiday: skin.holiday, festival: skin.festival,
+    onToday: s.todayColor ? '' : skin.onAccent,
+    // Toan canh lay mau ngay can nho theo anh; Giay do va Son mai co mau rieng
+    event: s.style === 'scene' ? eventFrom(own?.[4] ?? '#80deea', today) : skin.event,
+    art: { url, anchor, light: lightOf(key, holiday, code, isDay), sunny: isDay && code <= 2 },
+    app: skin.background,
+    widget: s.style === 'scene' && info ? `linear-gradient(${veil}, ${veil}), url("${url}") 50% ${cropAt(info.ratio, anchor, innerWidth, innerHeight)}% / cover` : skin.background,
+  };
+}
+
 /** Dat cac bien mau len trang. */
 export function paint(theme, s = kho.settings()) {
   const root = document.documentElement.style, white = theme.ink === '#ffffff';
   for (const name of ['ink', 'weekday', 'weekend', 'holiday', 'festival', 'event']) root.setProperty(`--${name}`, theme[name]);
   root.setProperty('--today', theme.today || '#2979ff');
-  root.setProperty('--on-today', theme.today && luminance(theme.today) >= 0.35 ? '#1f2440' : '#ffffff');
+  root.setProperty('--on-today', theme.onToday ? theme.onToday : theme.today && luminance(theme.today) >= 0.35 ? '#1f2440' : '#ffffff');
   root.setProperty('--top', white ? '#ffffff' : `color-mix(in srgb, ${theme.ink} 25%, white)`);
   root.setProperty('--bottom', white ? '#9cc4ff' : theme.ink);
   root.setProperty('--on-ink', luminance(theme.ink) > 0.35 ? '#1d2030' : '#ffffff');
   root.setProperty('--panel', theme.bands ? `linear-gradient(${theme.bands.map((b) => `rgba(${b.map(Math.round).join(',')},${{ normal: 1, clear: 0.78, frost: 0.86 }[s.style]})`).join(',')})` : 'linear-gradient(#2a3272, #151a40)');
   document.body.dataset.style = s.style;
-  document.body.dataset.effect = s.effect;
+  // Hieu ung chu chi danh cho chu nam tren hinh
+  document.body.dataset.effect = !theme.skin ? s.effect : theme.skin.art === 'sheet' ? 'shadow' : 'none';
+  paintSkin(theme.skin);
 }
 
 /** Nen rieng cua mot ngay; ngay can nho duoc uu tien hon ngay le. */

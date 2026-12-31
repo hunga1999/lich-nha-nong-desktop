@@ -7,10 +7,15 @@
   <link rel="icon" href="img/icon-192.png">
   <link rel="stylesheet" href="chung.css">
   <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="kieu.css">
 </head>
 <body>
   <div id="stage">
     <main id="calendar" class="page">
+      <header id="calHead">
+        <div class="art"></div>
+        <div id="dateRow"><b id="bigDay"></b><div id="bigNames"><span id="bigWeekday"></span><span id="bigMonth"></span></div><b id="bigLunar"></b><span id="bigLunarMonth"></span></div>
+      </header>
       <div class="row two">
         <button id="add" class="card pillbox">+ Thêm ngày</button>
         <button id="showEvents" class="card pillbox">Danh sách</button>
@@ -38,9 +43,11 @@
           <div id="clock" class="headline"></div>
           <div id="lunar" class="headline"></div>
         </div>
+        <div class="art"></div>
         <div id="weatherBox">
           <div id="hero"><img id="icon" alt=""><div id="temp" class="headline"></div></div>
           <div id="description" class="headline"></div>
+          <div id="range"></div>
           <div id="status" class="headline" role="status"></div>
         </div>
       </header>
@@ -90,7 +97,7 @@
         <button id="remindDaysRow" class="line"><span>Nhắc trước ngày cần nhớ</span><b id="remindDays" class="gold"></b></button>
       </div>
       <h2>Giao diện</h2>
-      <div class="card choices" data-setting="style"><button data-value="normal">Bình thường</button><button data-value="clear">Kính trong</button><button data-value="frost">Kính mờ</button></div>
+      <div class="card choices styles" data-setting="style"><button data-value="paper">Giấy dó</button><button data-value="scene">Toàn cảnh</button><button data-value="lacquer">Sơn mài</button><button data-value="normal">Bình thường</button><button data-value="clear">Kính trong</button><button data-value="frost">Kính mờ</button></div>
       <h2>Cỡ chữ trong app</h2>
       <div class="card choices" data-setting="appText"><button data-value="0">Nhỏ</button><button data-value="1">Vừa</button><button data-value="2">Lớn</button></div>
       <h2>Cỡ chữ widget</h2>
@@ -107,11 +114,11 @@
         <p id="wallpaperHint" class="note"></p>
       </div>
       <div class="card list"><label class="line"><span>Tự đổi nền theo ngày lễ</span><input type="checkbox" data-switch="followHolidays" class="switch"></label></div>
-      <h2>Màu chữ</h2>
-      <p class="note">Chạm vào ô tròn để đổi màu chữ</p>
-      <div id="textColors" class="card swatches"></div>
-      <h2>Hiệu ứng chữ</h2>
-      <div class="card choices" data-setting="effect"><button data-value="none">Không</button><button data-value="shadow">Bóng</button><button data-value="glow">Phát sáng</button><button data-value="gradient">Chuyển sắc</button></div>
+      <h2 class="onpicture">Màu chữ</h2>
+      <p class="note onpicture">Chạm vào ô tròn để đổi màu chữ</p>
+      <div id="textColors" class="card swatches onpicture"></div>
+      <h2 class="onpicture">Hiệu ứng chữ</h2>
+      <div class="card choices onpicture" data-setting="effect"><button data-value="none">Không</button><button data-value="shadow">Bóng</button><button data-value="glow">Phát sáng</button><button data-value="gradient">Chuyển sắc</button></div>
       <h2>Màu lịch</h2>
       <p class="note">Chạm vào từng dòng để chọn màu</p>
       <div id="calendarColors" class="card list"></div>

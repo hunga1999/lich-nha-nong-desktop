@@ -157,3 +157,17 @@ summary { cursor: pointer; text-align: center; line-height: 2.75rem; }
 .bar span { width: 2.2rem; text-align: right; }
 #toast { position: fixed; left: 50%; bottom: 6rem; transform: translateX(-50%); width: max-content; max-width: 86vw; background: #1f2440f2; color: #fff; border-radius: 1.4rem; padding: 0.7rem 1.1rem; font-size: 0.9rem; opacity: 0; pointer-events: none; transition: opacity 0.25s; border: 0; margin: 0; }
 #toast.on { opacity: 1; }
+
+/* Ba kieu nen dac: phan chung o kieu.css, o day la bo cuc rieng cua cua so app */
+.skin .page { padding-top: 1rem; }
+.skin #calendar { display: flex; flex-direction: column; }
+.skin #calendar > * { flex-shrink: 0; }
+.skin #calendar > .row { order: 2; margin-top: 0.6rem; }
+.skin #calendar > .row #add { flex: 1.6; }
+.skin #goToday { order: 1; }
+.skin #calendar > :is(#detail, #monthHolidays) { order: 3; }
+.skin #addForDay { display: none; }
+.skin .monthbar { margin: 0; }
+.skin nav.choices { width: 100%; max-width: none; margin: 0; padding: 0.5rem max(1rem, calc(50% - 18.75rem)); border-width: 1px 0 0; border-radius: 0; }
+.skin #toast { background: var(--ink); color: var(--bg); }
+@media (min-width: 42rem) { .edge .art, .sheet .art { -webkit-mask-image: linear-gradient(90deg, transparent, #000 5rem, #000 calc(100% - 5rem), transparent); mask-image: linear-gradient(90deg, transparent, #000 5rem, #000 calc(100% - 5rem), transparent); } }

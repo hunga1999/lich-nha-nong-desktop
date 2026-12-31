@@ -5,6 +5,7 @@ import * as H from './hinh-nen.js';
 import { advice } from './loi-nhac.js';
 import { describe, iconUrl, iconName, airLevel, parseWeather } from './thoi-tiet.js';
 import { onFill } from './mau.js';
+import { readable } from './kieu.js';
 import { $, el, text } from './dom.js';
 
 await kho.open();
@@ -43,7 +44,7 @@ function renderWeather() {
     !hasCalendar && size(text('div', L.lunarText(today), 'lunar'), large ? [11, 13, 13] : [11, 13, 15]));
   const right = el('div', { className: 'right' });
   if (w) {
-    right.append(el('div', { className: 'now' }, el('img', { src: iconUrl(w.code, w.isDay), alt: '' }), size(text('span', `${w.temp}°`, 'thin'), large ? [30, 38, 38] : [30, 38, 44], large ? 1 : big)),
+    right.append(el('div', { className: 'now' }, el('img', { src: iconUrl(w.code, w.isDay, theme.skin?.light), alt: '' }), size(text('span', `${w.temp}°`, 'thin'), large ? [30, 38, 38] : [30, 38, 44], large ? 1 : big)),
       size(text('div', describe(w.code)), large ? [14, 14, 14] : [14, 14, 17]));
   }
   right.append(size(text('div', w?.place ?? 'Chạm để chọn nơi xem thời tiết', 'place'), large ? [12, 12, 12] : [12, 12, 15]));
@@ -56,7 +57,7 @@ function renderWeather() {
     const air = size(el('div', { className: 'air' }), [11, 11, 13]);
     const at = new Date(w.at);
     if (Date.now() - w.at > STALE) air.append(`Số liệu cũ, cập nhật ${two(at.getHours())}:${two(at.getMinutes())} ${two(at.getDate())}/${two(at.getMonth() + 1)}${w.air ? ' · ' : ''}`);
-    if (w.air) air.append(el('span', { textContent: `AQI ${w.air.aqi} · ${airLevel(w.air.aqi)[0]}`, style: { color: airLevel(w.air.aqi)[1] } }));
+    if (w.air) air.append(el('span', { textContent: `AQI ${w.air.aqi} · ${airLevel(w.air.aqi)[0]}`, style: { color: readable(theme.skin, airLevel(w.air.aqi)[1]) } }));
     box.append(tips, air);
   }
   box.onclick = () => open({ tab: 'weather' });
@@ -230,7 +231,7 @@ async function refresh() {
   H.paint(theme, s);
   document.documentElement.style.setProperty('--zoom', [0.85, 1, 1.15][s.widgetText]);
   document.documentElement.style.setProperty('--back', theme.widget);
-  document.documentElement.style.setProperty('--lunar', theme.ink === '#ffffff' ? '#ffe9a8' : theme.ink);
+  document.documentElement.style.setProperty('--lunar', theme.skin?.gold ?? (theme.ink === '#ffffff' ? '#ffe9a8' : theme.ink));
   render();
 }
 

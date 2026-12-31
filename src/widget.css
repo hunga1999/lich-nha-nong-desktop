@@ -132,3 +132,24 @@ body { font-size: 12px; line-height: 1.28; }
 .picture hr { width: calc(100% - 32px); border: 0; border-top: 1px solid #fff9; margin: 8px 16px; }
 .picture b { font-size: 16px; }
 .picture small { font-size: 12px; color: #dce4f0; padding-top: 2px; }
+
+/* Ba kieu nen dac: chi widget thoi tiet va lich doi theo, lich bloc giu nguyen */
+.skin .glass { box-shadow: none; text-shadow: none; border-color: var(--line); }
+.skin.sheet .glass { border-color: transparent; text-shadow: 0 1px 4px #0006; }
+.skin.frame .glass { border-color: color-mix(in srgb, var(--accent) 60%, transparent); border-radius: 14px; }
+.skin.light :is(.tips, .cell) { text-shadow: none; }
+.skin .glass .place { opacity: 1; color: var(--muted); }
+.skin .names { color: var(--muted); }
+.skin .names .gold { color: var(--weekend); }
+.skin .cell small { color: var(--muted); }
+.skin .cell.special small { color: var(--gold); }
+.skin .cell.chosen { border-color: var(--ink); background: transparent; }
+.skin .cell.filled { background: var(--fill); }
+.skin .cell.now { background: var(--today); }
+.skin .cell.filled small { color: var(--on); }
+.skin .cell.now small { color: var(--on-today); }
+.skin .calendar button:not(.cell, .current):hover, .skin .months button, .skin .back { background: var(--selected); }
+.skin.sheet .months button { background: #ffffff26; }
+.skin .months .current { background: var(--accent); color: var(--on-accent); }
+.skin.light .reminder { background: var(--event); border-color: transparent; }
+.skin.light .upcoming { background: var(--surface); border-color: var(--line); color: var(--event); }

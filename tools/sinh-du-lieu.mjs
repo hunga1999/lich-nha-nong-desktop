@@ -61,6 +61,50 @@ for (const sky of ['day', 'night', 'cloudy', 'rain']) {
 const have = new Set(readdirSync(join(here, '../src/img/lich')).map((f) => f.replace('.webp', '')));
 for (const file of files) if (!have.has(file)) throw new Error(`Chua chep tranh: ${file}`);
 
+// Bo mau cua ba kieu nen dac, vi tri canh tranh va icon ve rieng cho nen giay
+const FIELDS = ['background', 'surface', 'selected', 'line', 'ink', 'dim', 'accent', 'onAccent', 'bar', 'tip', 'onTip', 'gold', 'weekend', 'holiday', 'festival', 'event', 'rain', 'warm'];
+const KIEU = {};
+for (const m of kotlin('Skin').matchAll(/val ([A-Z]+) = Skin\(\s*(true|false), Art\.([A-Z]+),([\s\S]*?), (\d+)f, (true|false)\s*\)/g)) {
+  const colors = [...m[4].matchAll(/rgb\(0x([0-9A-F]{6})\)/g)].map((c) => hex(c[1]));
+  if (colors.length !== FIELDS.length) throw new Error(`Lech so mau: ${m[1]}`);
+  KIEU[m[1].toLowerCase()] = { light: m[2] === 'true', art: m[3].toLowerCase(), radius: +m[5], serif: m[6] === 'true', ...Object.fromEntries(FIELDS.map((f, i) => [f, colors[i]])) };
+}
+if (Object.keys(KIEU).length !== 3) throw new Error('Thieu bo mau kieu nen dac');
+const skyArt = between(kotlin('Wallpaper'), 'internal object SkyArt {', 'fun pick(');
+const CANH = strings(between(skyArt, 'CLEAR = listOf(', ')')), TOI = strings(between(skyArt, 'DARK = setOf(', ')'));
+const NEO = Object.fromEntries([...skyArt.replace('Wallpaper.PHOTO', '"photo"').matchAll(/"(\w+)" to ([\d.]+)f/g)].map((m) => [m[1], +m[2]]));
+
+function svg(xml) {
+  const defs = [], attrs = (tag) => Object.fromEntries([...tag.matchAll(/android:(\w+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
+  const body = [...xml.matchAll(/<group[^>]*>|<\/group>|<path[^>]*?(\/>|>[\s\S]*?<\/path>)/g)].map(([tag]) => {
+    if (tag === '</group>') return '</g>';
+    const a = attrs(tag.match(/^<[^>]*>/)[0]);
+    if (tag.startsWith('<group')) return `<g transform="translate(${a.translateX ?? 0} ${a.translateY ?? 0}) scale(${a.scaleX ?? 1} ${a.scaleY ?? 1})">`;
+    let fill = a.fillColor ? css(a.fillColor) : 'none';
+    const g = tag.match(/<gradient[^>]*>/);
+    if (g) {
+      const c = attrs(g[0]);
+      fill = `url(#g${defs.length})`;
+      defs.push(`<linearGradient id="g${defs.length}" gradientUnits="userSpaceOnUse" x1="${c.startX}" y1="${c.startY}" x2="${c.endX}" y2="${c.endY}"><stop stop-color="${css(c.startColor)}"/><stop offset="1" stop-color="${css(c.endColor)}"/></linearGradient>`);
+    }
+    return `<path d="${a.pathData}" fill="${fill}"${a.strokeColor ? ` stroke="${css(a.strokeColor)}" stroke-width="${a.strokeWidth}" stroke-linecap="round"` : ''}/>`;
+  }).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs>${defs.join('')}</defs>${body}</svg>\n`;
+}
+for (const name of ['sunny', 'night', 'partly_day', 'partly_night', 'cloudy', 'fog', 'rain', 'snow', 'thunder']) {
+  writeFileSync(join(here, `../src/img/ic_${name}_paper.svg`), svg(readFileSync(join(main, `res/drawable/ic_${name}_paper.xml`), 'utf8')));
+}
+writeFileSync(join(here, '../src/js/bo-mau.js'), `// Tep nay do tools/sinh-du-lieu.mjs sinh ra tu ban Android, dung sua tay.
+
+/** Bo mau cua ba kieu nen dac. */
+export const KIEU = ${JSON.stringify(KIEU, null, 1)};
+
+/** Vi tri vat chinh cua tung hinh, canh ngay troi quang, va hinh von da toi. */
+export const NEO = ${JSON.stringify(NEO)};
+export const CANH = ${JSON.stringify(CANH)};
+export const TOI = ${JSON.stringify(TOI)};
+`);
+
 const list = (rows) => `[\n${rows.map((r) => `  ${JSON.stringify(r)},`).join('\n')}\n]`;
 const out = `// Tep nay do tools/sinh-du-lieu.mjs sinh ra tu ban Android, dung sua tay.
 

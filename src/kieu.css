@@ -1,0 +1,121 @@
+/* Ba kieu nen dac Giay do (.edge), Toan canh (.sheet), Son mai (.frame). Mau do kieu.js dat; ban web chep nguyen tep nay. */
+@font-face { font-family: "So Lich"; src: url("font/so_lich.ttf"); font-display: block; }
+.art, #dateRow, #range { display: none; }
+
+.styles { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
+.styles button { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding: 0.5rem 0.2rem; border-radius: 1rem; }
+.styles svg { display: block; }
+.styles button > svg { width: 3.9rem; border-radius: 0.6rem; box-shadow: 0 0 0 1px #80808066; overflow: hidden; }
+
+/* ---------- Nen va cac khoi ---------- */
+body.skin::before { background: var(--bg); }
+/* Son mai: vong dong tam va mat troi nhieu tia cua mat trong dong o goc tren */
+body.frame::before { background: radial-gradient(circle at 100% 0, transparent 13.5rem, var(--bg) 13.55rem),
+  repeating-radial-gradient(circle at 100% 0, transparent 0 calc(1.125rem - 1px), color-mix(in srgb, var(--accent) 14%, transparent) calc(1.125rem - 1px) 1.125rem), var(--bg); }
+body.frame:not([data-kind])::after { content: ""; position: fixed; z-index: -1; top: 0; right: 0; width: 3.2rem; height: 3.2rem;
+  background: repeating-conic-gradient(at 100% 0, color-mix(in srgb, var(--accent) 24%, transparent) 0 1.6deg, transparent 1.6deg 12.857deg);
+  -webkit-mask: radial-gradient(circle at 100% 0, #000 3.2rem, transparent 3.2rem); mask: radial-gradient(circle at 100% 0, #000 3.2rem, transparent 3.2rem); }
+.skin .page { isolation: isolate; -webkit-mask-image: none; mask-image: none; }
+.skin .card { background: var(--surface); border: 1px solid transparent; border-radius: var(--radius); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.skin.frame .card { border-color: var(--line); }
+.skin .card.month { background: none; border-color: transparent; }
+.skin :is(#advice, .solid, .primary, #add) { border-color: transparent; }
+.skin #advice { background: var(--tip); color: var(--on-tip); font-weight: 600; }
+.skin :is(.solid, .primary, button.card.primary, #add) { background: var(--accent); color: var(--on-accent); border-radius: var(--radius); }
+.skin .onpicture { display: none; }
+.skin :focus-visible { outline-color: var(--accent); }
+
+/* ---------- Tranh ---------- */
+.skin .art { display: block; overflow: hidden; position: absolute; z-index: -1; top: 0; left: calc(50% - min(50%, var(--art, 39.5rem) / 2)); width: min(100%, var(--art, 39.5rem)); background: #fff; }
+/* Tranh nhan voi mau nen o de doi anh sang theo gio va troi */
+.art img { display: block; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
+.art[data-light=warm] { background: #fff2d1 !important; }
+.art[data-light=grey] { background: #e0ebf7 !important; }
+.art[data-light=grey] img { filter: saturate(0.72); }
+.art[data-light=night] { background: #5c6ea3 !important; }
+.art[data-light=night] img { filter: saturate(0.62); }
+.art::after { content: ""; position: absolute; inset: 0; background: var(--glow, linear-gradient(transparent, transparent)), var(--shade, linear-gradient(transparent, transparent)); }
+#weather .art.sunny { --glow: radial-gradient(circle 24rem at 88% 0, #fff3c48c, #fff3c42e 40%, #fff3c400); }
+.edge .art { height: 21rem; --shade: linear-gradient(transparent 62%, color-mix(in srgb, var(--bg) 59%, transparent) 83%, var(--bg) 99%); }
+.sheet .art { height: 24rem; --shade: linear-gradient(color-mix(in srgb, var(--bg) 69%, transparent), color-mix(in srgb, var(--bg) 47%, transparent) 40%, transparent 80%); }
+.sheet .art::before { content: ""; position: absolute; z-index: 1; inset: auto 0 -1px; height: 1.75rem; border-radius: 1.75rem 1.75rem 0 0; background: var(--bg); }
+.frame .art { position: relative; left: 0; width: 100%; height: 13.5rem; border: 2px solid var(--accent); border-radius: var(--radius); }
+.tall.sheet #weather .art { height: 28rem; }
+
+/* ---------- Dau trang lich: ngay dang chon ---------- */
+.skin #dateRow { display: flex; align-items: center; gap: 0.9rem; }
+#dateRow b { font-weight: 700; line-height: 1; }
+#bigDay { font-size: 5rem; }
+#bigLunar { font-size: 2.1rem; }
+#bigNames { flex: 1; min-width: 0; }
+#bigWeekday { display: block; font-size: 1.3rem; font-weight: 600; }
+#bigMonth, #bigLunarMonth { font-size: 0.88rem; }
+#bigLunarMonth { white-space: pre-line; margin-left: -0.4rem; line-height: 1.3; }
+.serif :is(#bigDay, #bigLunar, #temp) { font-family: "So Lich", Georgia, serif; font-weight: 400; }
+.edge #bigDay { color: var(--accent); }
+.frame :is(#bigDay, #temp) { color: var(--gold); }
+.edge #calHead { padding-top: 16.5rem; }
+.sheet #calHead { height: 21.5rem; }
+.frame #calHead { display: grid; gap: 1rem; }
+.skin #calHead { margin-bottom: 0.5rem; }
+.sheet :is(#calHead, #header) { text-shadow: 0 1px 4px #0009; }
+
+/* ---------- Dau trang thoi tiet ---------- */
+.sheet #temp { font-family: inherit; }
+.skin #artSpace { display: none; }
+.skin #header { display: grid; grid-template-columns: minmax(0, 1fr); max-width: none; margin-bottom: 1rem; }
+.skin #weatherBox { display: grid; grid-template: "t d i" auto "t r i" auto "t s i" auto / auto 1fr auto; column-gap: 0.9rem; align-items: center; text-align: left; padding: 0; }
+.skin #hero { display: contents; }
+.skin #temp { grid-area: t; font-size: 5.2rem; font-weight: 700; line-height: 1; }
+.skin.serif #temp { font-weight: 400; }
+.skin #icon { grid-area: i; width: 4.6rem; height: 4.6rem; margin: 0; }
+.skin #description { grid-area: d; font-size: 1.2rem; font-weight: 600; margin: 0; align-self: end; }
+.skin #range { display: block; grid-area: r; font-size: 0.9rem; color: var(--muted); }
+.skin #weatherBox #status { grid-area: s; font-size: 0.8rem; color: var(--muted); margin: 0; }
+.sheet :is(#range, #weatherBox #status) { color: var(--ink) !important; }
+.skin #place { font-size: 1.45rem; }
+.edge #header { grid-template-rows: 18.5rem auto; }
+/* Nhan giay dan len goc tranh */
+.edge #placeBox { justify-self: start; align-self: start; background: var(--bg); border-radius: 0 var(--radius) var(--radius) 0; margin: 0.25rem 0 0 -1rem; padding: 0.35rem 1rem 0.6rem; }
+.sheet #header { grid-template-rows: auto 1fr; gap: 0.75rem; height: 21.5rem; align-items: start; }
+.tall.sheet #header { height: 25.5rem; }
+.frame #header { gap: 0.9rem; }
+
+/* ---------- Luoi lich ---------- */
+.skin #grid { gap: 0.15rem; }
+.skin #grid button { border-radius: min(0.8rem, var(--radius) * 1.4); }
+.skin #grid small { color: var(--muted); }
+.skin #grid .special small, .skin #grid .first small { color: var(--gold); }
+.skin #grid :is(.holiday, .festival):not(.filled, .now) { background: var(--selected); }
+.skin #grid :is(.chosen, .selected) { border-color: var(--ink); }
+.skin #grid :is(.chosen, .selected):not(.filled, .now, .holiday, .festival) { background: transparent; }
+.skin #grid .filled, .skin #grid .filled small { color: var(--on); }
+.skin #grid .now, .skin #grid .now small { color: var(--on-today); }
+
+/* ---------- Chon, cong tac, danh sach ---------- */
+.skin .choices button[aria-pressed=true] { background: var(--selected); border-color: transparent; box-shadow: none; }
+.skin nav.choices button[aria-current=page], .skin nav button[aria-current=page] { background: var(--accent); color: var(--on-accent); border-color: transparent; box-shadow: none; }
+.skin nav { background: var(--bar) !important; border-color: var(--line) !important; color: var(--muted); -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.skin .hour.first { background: var(--selected); border-color: transparent; }
+.skin .hour small:last-child { color: var(--rain); }
+.skin .scroller { scrollbar-color: var(--line) transparent; }
+.skin #chart rect { fill: var(--rain); opacity: 0.5; }
+.skin #chart polyline { stroke: var(--warm); }
+.skin .switch { border-color: var(--muted); background: transparent; }
+.skin .switch::before { background: var(--muted); }
+.skin .switch:checked { background: var(--accent); border-color: var(--accent); box-shadow: none; }
+.skin .switch:checked::before { background: var(--on-accent); }
+.skin .check input { accent-color: var(--accent); }
+.skin .thumb span { background-color: var(--selected); }
+.skin :is(.thumb, #wallpapers button)[aria-pressed=true] span, .skin #gallery [aria-pressed=true] img { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.skin .dot[aria-pressed=true]::before { box-shadow: 0 0 0 2px var(--ink); }
+
+/* ---------- Hop thoai ---------- */
+.skin dialog { background: var(--bg); color: var(--ink); border-color: var(--line); border-radius: calc(var(--radius) * 1.4); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.skin :is(.choice, .event, .kinds button), .skin dialog .card:not(.primary) { background: var(--surface); border-color: var(--line); border-radius: var(--radius); }
+.skin dialog .card.primary { background: var(--accent); }
+.skin .choice[aria-pressed=true] { background: var(--selected); border-color: var(--accent); }
+.skin :is(.buttons button, .option):hover { background: var(--selected); }
+.skin .buttons button:last-child { color: var(--gold); }
+.skin input:not([type=checkbox], [type=range], [type=file]), .skin select { background: var(--surface); border-color: var(--line); }
+.light input, .light select { color-scheme: light !important; }

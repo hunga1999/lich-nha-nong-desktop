@@ -1,6 +1,7 @@
 import * as L from './lich.js';
 import * as kho from './kho.js';
 import * as H from './hinh-nen.js';
+import { preview, readable, showArt } from './kieu.js';
 import { TRANH, HINH } from './du-lieu.js';
 import { advice } from './loi-nhac.js';
 import { describe, iconUrl, airLevel, fetchWeather, parseWeather, searchPlace } from './thoi-tiet.js';
@@ -16,7 +17,7 @@ let month = L.day(selected.getFullYear(), selected.getMonth() + 1, 1);
 let weather = null, theme = {}, busy = false, failure = '';
 const dm = (date) => `${date.getDate()}/${date.getMonth() + 1}`;
 const two = (n) => String(n).padStart(2, '0');
-const icon = (code, isDay) => el('img', { src: iconUrl(code, isDay), alt: describe(code) });
+const icon = (code, isDay) => el('img', { src: iconUrl(code, isDay, theme.skin?.light), alt: describe(code) });
 
 // ---------- Hop thoai ----------
 let boxDone = null;
@@ -49,7 +50,10 @@ async function applyTheme() {
   const root = document.documentElement.style;
   root.setProperty('--wall', theme.app);
   root.setProperty('--size', [0.85, 1, 1.3][s.appText]);
-  document.body.classList.toggle('festive', !!H.festive(s) || H.HOLIDAY_KEYS.includes(theme.key));
+  const occasion = !!H.festive(s) || H.HOLIDAY_KEYS.includes(theme.key);
+  document.body.classList.toggle('festive', occasion && !theme.skin);
+  document.body.classList.toggle('tall', occasion && !!theme.skin);
+  showArt(theme.art);
 }
 async function renderAll() {
   weather = parseWeather(kho.forecast());
@@ -105,6 +109,14 @@ function renderCalendar() {
       forecast && `Thời tiết: ${describe(forecast.code)}, ${forecast.min}° / ${forecast.max}°, mưa ${forecast.rain}%`].filter(Boolean).join('\n'),
     text('b', '\nGiờ hoàng đạo\n', 'gold'), `${hours.slice(0, 3).join('  ·  ')}\n${hours.slice(3).join('  ·  ')}`);
   $('addForDay').textContent = `+ Tạo nhắc cho ngày ${dm(selected)}`;
+  // Kieu nen dac: nut tao nhac nam canh nut danh sach, ngay dang chon hien to o dau trang
+  $('add').textContent = theme.skin ? `Tạo nhắc ngày ${dm(selected)}` : '+ Thêm ngày';
+  const lunar = L.lunar(selected);
+  $('bigDay').textContent = selected.getDate();
+  $('bigWeekday').textContent = L.WEEKDAYS[selected.getDay()];
+  $('bigMonth').textContent = `Tháng ${selected.getMonth() + 1}, ${selected.getFullYear()}`;
+  $('bigLunar').textContent = lunar.day;
+  $('bigLunarMonth').textContent = `tháng ${lunar.month}${lunar.leap ? ' nhuận' : ''}\nâm lịch`;
   $('monthHolidays').hidden = !holidays.length;
   $('monthHolidays').replaceChildren(text('b', 'Ngày lễ trong tháng', 'title'), holidays.join('\n'));
 }
@@ -284,9 +296,11 @@ function renderWeather() {
   $('status').textContent = busy ? 'Đang cập nhật…' : failure || (w ? `Cập nhật lúc ${time}` : '');
   if (!w) return;
   $('staleText').textContent = w.expired ? 'Dự báo đã lưu hết hạn. Hãy kết nối mạng để cập nhật.' : `Chưa cập nhật được. Đang hiện dự báo tải lúc ${time}.`;
-  $('icon').src = iconUrl(w.code, w.isDay);
+  $('icon').src = iconUrl(w.code, w.isDay, theme.skin?.light);
   $('temp').textContent = `${w.temp}°`;
   $('description').textContent = describe(w.code);
+  const now = w.days.find((d) => d.date === L.key(L.today()));
+  $('range').textContent = now ? `Cao ${now.max}° · Thấp ${now.min}°` : `Cảm giác ${w.feels}°`;
   if (w.expired) return;
   const today = L.today();
   const lines = advice(w, today, new Date().getHours());
@@ -298,7 +312,7 @@ function renderWeather() {
   $('air').hidden = !w.air;
   if (w.air) {
     const [level, color, tip] = airLevel(w.air.aqi);
-    $('air').replaceChildren(el('b', { textContent: `Không khí: ${level} · AQI ${w.air.aqi}`, style: { color } }), text('small', `Bụi mịn PM2.5: ${w.air.pm25} µg/m³`), text('small', tip));
+    $('air').replaceChildren(el('b', { textContent: `Không khí: ${level} · AQI ${w.air.aqi}`, style: { color: readable(theme.skin, color) } }), text('small', `Bụi mịn PM2.5: ${w.air.pm25} µg/m³`), text('small', tip));
   }
   const next = w.days.find((d) => d.date === L.key(L.addDays(today, 1)));
   $('tomorrow').hidden = !next;
@@ -418,7 +432,7 @@ function renderSettings() {
     return button;
   }));
   const rows = [['weekday', 'Ngày thường', theme.weekday], ['weekend', 'Thứ 7, Chủ nhật', theme.weekend], ['todayColor', 'Vòng hôm nay', theme.today || '#5b78e0'],
-    ['remember', 'Nền ngày cần nhớ', theme.event], ['major', 'Nền ngày lễ lớn', theme.holiday], ['minor', 'Nền ngày lễ thường', theme.festival]];
+    ['remember', 'Nền ngày cần nhớ', theme.event], ['major', 'Nền ngày lễ lớn', theme.holiday], ['minor', 'Nền ngày lễ thường', theme.festival]].slice(theme.skin ? 2 : 0);
   $('calendarColors').replaceChildren(...rows.map(([key, name, fallback]) => {
     const shown = s[key] || fallback;
     return el('button', { type: 'button', className: 'line', onclick: () => pickColor(name, fromArgb(toArgb(shown)), true, (color) => update({ [key]: color ?? '' })) },
@@ -426,6 +440,7 @@ function renderSettings() {
   }));
 }
 
+document.querySelectorAll('.styles button').forEach((b) => b.insertAdjacentHTML('afterbegin', preview(b.dataset.value)));
 document.querySelectorAll('[data-setting] button').forEach((b) => {
   const name = b.parentElement.dataset.setting;
   b.onclick = () => update({ [name]: typeof kho.DEFAULTS[name] === 'number' ? +b.dataset.value : b.dataset.value });

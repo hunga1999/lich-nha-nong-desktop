@@ -23,7 +23,8 @@ export function iconName(code, isDay = true) {
   if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
   return code >= 95 && code <= 99 ? 'thunder' : 'cloudy';
 }
-export const iconUrl = (code, isDay = true) => `img/ic_${iconName(code, isDay)}.svg`;
+/** [paper]: ban mau dam ve rieng cho nen giay. */
+export const iconUrl = (code, isDay = true, paper = false) => `img/ic_${iconName(code, isDay)}${paper ? '_paper' : ''}.svg`;
 
 export const sky = (weather) => {
   const { code = 0, isDay = true } = weather ?? {};
