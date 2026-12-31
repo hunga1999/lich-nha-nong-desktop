@@ -5,7 +5,10 @@ import { due } from '../src/js/thong-bao.js';
 import { advice } from '../src/js/loi-nhac.js';
 import { accented, joinPlace } from '../src/js/dia-danh.js';
 import * as L from '../src/js/lich.js';
-import { pickRandom } from '../src/js/hinh-nen.js';
+import { pickRandom, LIBRARY, source } from '../src/js/hinh-nen.js';
+import { existsSync } from 'node:fs';
+import { TRANH, HINH, MAU, NHAC } from '../src/js/du-lieu.js';
+import { eventFrom, luminance } from '../src/js/mau.js';
 
 // Du bao gia 10 ngay tu 30/12/2026, gio Viet Nam
 const START = Date.UTC(2026, 11, 29, 17); // 00:00 ngay 30/12 o Viet Nam
@@ -72,7 +75,7 @@ test('lời nhắc báo mưa và mai lạnh', () => {
 });
 
 test('hình nền ngẫu nhiên đi hết kho mới lặp', () => {
-  const size = 194;
+  const size = LIBRARY.length;
   for (const seed of [0, 7, 99]) {
     const shown = Array.from({ length: size * 5 }, (_, i) => pickRandom(20000 * size + i, size, seed));
     for (let i = 0; i < 5; i++) assert.equal(new Set(shown.slice(i * size, (i + 1) * size)).size, size);
@@ -85,4 +88,34 @@ test('tên địa danh có dấu và không lặp', () => {
   assert.equal(accented('Yindu'), 'Yindu');
   assert.equal(joinPlace(['Hà Nội', 'Hanoi', null]), 'Hà Nội');
   assert.equal(joinPlace(['Ðà Lạt', 'Lam Dong']), 'Đà Lạt, Lâm Đồng');
+});
+
+test('lời nhắc theo buổi: trưa chiều tối phải còn nóng, còn lạnh thật mới nhắc', () => {
+  for (const name of ['HEAT', 'COLD', 'GAP', 'DUST', 'WIND', 'WALK', 'PLAIN']) assert.equal(NHAC[name].length, 4, name);
+  const today = L.day(2026, 7, 6);
+  const say = (min, max, hour, now) => advice({ air: null, wind: 5, ...now, days: [{ date: '2026-07-06', min, max, code: 3, rain: 0, wind: 5, uv: 3, feelsMax: max, hours: [] }] }, today, hour)[0];
+  assert.match(say(27, 37, 7, { temp: 28, feels: 30 }), /^🥵/);
+  assert.match(say(28, 37, 14, { temp: 36, feels: 39 }), /^🥵/);
+  assert.doesNotMatch(say(28, 37, 20, { temp: 28, feels: 29 }), /^🥵/);
+  assert.match(say(12, 18, 7, { temp: 12, feels: 11 }), /^❄️/);
+  assert.doesNotMatch(say(15, 24, 14, { temp: 24, feels: 24 }), /^❄️/);
+  const all = [7, 12, 15, 20].map((hour) => say(27, 37, hour, { temp: 36, feels: 40 }));
+  assert.equal(new Set(all).size, 4);
+  assert.ok(all.every((line) => !/[{}]|undefined/.test(line)));
+});
+
+test('nền ngày cần nhớ đủ sáng cho chữ tối và khác sắc vòng hôm nay', () => {
+  for (const palette of [...Object.values(MAU), ...TRANH.map((t) => t[2])]) {
+    const color = eventFrom(palette[4], palette[2]);
+    assert.ok(luminance(color) > 0.3, `${palette} ${color}`);
+    assert.notEqual(color, palette[2]);
+  }
+  assert.equal(eventFrom('#80deea', '#3d7bff'), eventFrom('#80deea', '#3d7bff').toLowerCase());
+});
+
+test('hình nền và tranh nào cũng có tệp và bộ màu', () => {
+  for (const key of [...HINH.map((h) => h[0]), ...TRANH.map((_, i) => `lich:${i}`)]) {
+    assert.ok(existsSync(new URL(`../src/${source(key)}`, import.meta.url)), key);
+    if (!key.startsWith('lich:')) assert.ok(MAU[key], key);
+  }
 });

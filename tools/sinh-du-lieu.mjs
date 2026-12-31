@@ -17,7 +17,7 @@ const hex = (n) => `#${n.toLowerCase()}`;
 /** #AARRGGBB cua Android sang #RRGGBBAA cua CSS. */
 const css = (c) => (c.length === 9 ? `#${c.slice(3)}${c.slice(1, 3)}` : c).toLowerCase();
 
-const files = [...between(kotlin('TearPhotos'), 'intArrayOf(', ')').matchAll(/R\.drawable\.(lich_\w+)/g)].map((m) => m[1]);
+const files = [...between(kotlin('TearPhotos'), 'intArrayOf(', ')').matchAll(/R\.drawable\.(lich3?_\w+)/g)].map((m) => m[1]);
 const names = strings(between(kotlin('PictureGallery'), 'val NAMES = arrayOf(', '\n        )'));
 if (files.length !== names.length) throw new Error(`Lech so tranh: ${files.length} tep, ${names.length} ten`);
 
@@ -39,7 +39,13 @@ const HINH = [...kotlin('Wallpaper').matchAll(/Triple\("(\w+)", "([^"]+)", R\.dr
 
 const TUC_NGU = between(kotlin('Proverbs'), '"""', '"""').split('\n').map((l) => l.trim()).filter(Boolean);
 
-const groups = (text, kind) => Object.fromEntries([...text.matchAll(new RegExp(`private val ([A-Z]+) = ${kind}\\(\\n([\\s\\S]*?)\\n    \\)`, 'g'))].map((m) => [m[1], strings(m[2])]));
+// Nhom co mang con thi xep theo buoi: sang, trua, chieu, toi (nhac nang gat khong co buoi toi)
+const slots = (block) => {
+  const inner = block.split(/^ {8}arrayOf\(/m).slice(1).map(strings);
+  if (inner.length && inner.length < 3) throw new Error(`Nhom thieu buoi: ${inner.length}`);
+  return inner.length ? inner : strings(block);
+};
+const groups = (text, kind) => Object.fromEntries([...text.matchAll(new RegExp(`private val ([A-Z_]+) = ${kind}\\(\\n([\\s\\S]*?)\\n    \\)`, 'g'))].map((m) => [m[1], slots(m[2])]));
 const NHAC = groups(kotlin('Advice'), 'arrayOf');
 const DEP = groups(kotlin('NiceDays'), 'listOf');
 

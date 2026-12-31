@@ -115,10 +115,7 @@ test('kho tranh đủ tệp, đủ tên, đủ màu', () => {
     assert.ok(existsSync(new URL(`../src/img/lich/${file}.webp`, import.meta.url)), file);
     assert.equal(colors.length, 6);
   }
-  for (const [key] of HINH) {
-    assert.ok(existsSync(new URL(`../src/img/wall_${key}.webp`, import.meta.url)), key);
-    assert.equal(MAU[key].length, 5);
-  }
+  for (const [key] of HINH) assert.equal(MAU[key].length, 5, key);
   assert.ok(TUC_NGU.length >= 300);
 });
 

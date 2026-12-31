@@ -8,9 +8,9 @@ Lịch âm dương, lịch bloc và thời tiết cho Windows, macOS, Linux, là
 
 - **6 widget**: Thời tiết, Lịch âm dương, Lịch bloc (xé từng tờ), Lịch bloc nhỏ, Tờ lịch đỏ, Lịch ảnh nhỏ. Kéo để đổi chỗ, kéo mép để đổi cỡ, chuột phải để gỡ hoặc cho nổi lên trên.
 - **Lịch**: âm lịch, tiết khí, ngày lễ, giờ hoàng đạo, ngày cần nhớ (giỗ, sinh nhật, hẹn) theo lịch âm hoặc dương.
-- **Thời tiết**: hiện tại, 24 giờ, 7 ngày, chất lượng không khí, lời nhắc trong ngày. Mất mạng vẫn xem được dự báo đã tải.
+- **Thời tiết**: hiện tại, 24 giờ, 7 ngày, chất lượng không khí, lời nhắc đổi theo thời tiết và theo buổi. Mất mạng vẫn xem được dự báo đã tải.
 - **Thông báo**: sắp mưa, bản tin sáng, mùng 1, rằm và ngày cần nhớ.
-- **Tùy chỉnh như bản điện thoại**: ba kiểu giao diện, 31 hình nền, kho 174 tranh, ảnh của bạn, đổi ảnh mỗi ngày, màu chữ, hiệu ứng chữ, màu lịch, cỡ chữ.
+- **Tùy chỉnh như bản điện thoại**: ba kiểu giao diện, 51 hình nền, kho 348 tranh (vẽ và dựng 3D), ảnh của bạn, đổi ảnh mỗi ngày, màu chữ, hiệu ứng chữ, màu lịch, cỡ chữ.
 
 Dữ liệu cài đặt và ngày cần nhớ chỉ nằm trên máy. App chỉ gọi open-meteo.com để lấy thời tiết và tìm địa điểm.
 

@@ -36,3 +36,15 @@ export function fromHsv([h, s, v]) {
   };
   return [f(5), f(3), f(1)];
 }
+
+/** Pha dam sac cua [base] thanh nen o ngay can nho; gan sac voi vong hom nay thi xoay sang sac khac cho khoi nham. */
+export function eventFrom(base, today) {
+  const hue = toHsv(toArgb(base))[0];
+  const gap = (((Math.trunc(hue - toHsv(toArgb(today))[0]) + 180) % 360) + 360) % 360 - 180;
+  const turned = Math.abs(gap) < 45 ? (hue + 200) % 360 : hue;
+  const channel = (shift) => {
+    const k = (shift + turned / 60) % 6;
+    return Math.trunc(255 * (1 - 0.5 * Math.max(0, Math.min(k, 4 - k, 1))));
+  };
+  return fromArgb([255, channel(5), channel(3), channel(1)]);
+}

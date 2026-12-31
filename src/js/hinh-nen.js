@@ -1,7 +1,7 @@
 // Hinh nen va bo mau: cung cach chon voi Wallpaper.kt cua ban Android.
 import * as L from './lich.js';
 import { TRANH, HINH, MAU, NEN } from './du-lieu.js';
-import { luminance, toArgb, fromArgb, toHsv, fromHsv } from './mau.js';
+import { luminance, toArgb, fromArgb, toHsv, fromHsv, eventFrom } from './mau.js';
 import * as kho from './kho.js';
 import { sky } from './thoi-tiet.js';
 
@@ -44,7 +44,8 @@ const tranh = (key) => (key.startsWith('lich:') ? TRANH[+key.slice(5)] : null);
 export function source(key) {
   if (key === 'auto') return null;
   if (key === 'photo') return kho.get('photo');
-  return tranh(key) ? `img/lich/${tranh(key)[0]}.webp` : `img/wall_${key}.webp`;
+  // Khoa "<ten>3d" la ban dung 3D cua cung canh do
+  return tranh(key) ? `img/lich/${tranh(key)[0]}.webp` : key.endsWith('3d') ? `img/wall3_${key.slice(0, -2)}.webp` : `img/wall_${key}.webp`;
 }
 const dim = (key) => (key === 'photo' ? 90 : tranh(key)?.[2][5] ?? 55);
 const paletteOf = (key) => MAU[key] ?? tranh(key)?.[2] ?? null;
@@ -105,15 +106,18 @@ export async function look(weather, s = kho.settings()) {
   const top = [125, 105, 0].map((a) => `rgba(0,0,0,${a / 255})`), d = `rgba(0,0,0,${dim(key) / 255})`;
   const alpha = { normal: 1, clear: 170 / 255, frost: 215 / 255 }[s.style];
   const rgba = (c, a) => `rgba(${c.map(Math.round).join(',')},${a})`;
+  const today = s.todayColor || palette?.[2] || (ink === '#ffffff' ? '' : ink);
+  // Vat chinh cua hinh ngay le nam o 27% den 54% chieu cao, cua so ngang phai keo hinh len moi thay tron
   return {
-    key, ink, auto,
+    key, ink, auto, today,
+    // Theo bo mau cua anh dang hien, ke ca khi nguoi dung tu chon mau chu
+    event: eventFrom(own?.[4] ?? '#80deea', today || '#3d7bff'),
     weekday: s.weekday || ink,
     weekend: s.weekend || palette?.[1] || (ink === '#ffe9a8' ? '#ffffff' : '#ffe9a8'),
-    today: s.todayColor || palette?.[2] || (ink === '#ffffff' ? '' : ink),
     holiday: palette?.[3] ?? '#ff8a80',
     festival: palette?.[4] ?? '#80deea',
     bands: info?.bands ?? null,
-    app: key !== 'auto' ? `linear-gradient(${top[0]}, ${top[1]} 18%, ${top[2]} 45%), linear-gradient(${d}, ${d}), url("${source(key)}") center / cover`
+    app: key !== 'auto' ? `linear-gradient(${top[0]}, ${top[1]} 18%, ${top[2]} 45%), linear-gradient(${d}, ${d}), url("${source(key)}") center ${HOLIDAY_KEYS.includes(key) ? '36%' : '50%'} / cover`
       : s.style === 'normal' ? `linear-gradient(${NEN.tron[now].join(',')})`
         : `radial-gradient(circle 260px at 88% 14%, ${blobs[3]}, ${blobs[4]}), radial-gradient(circle 230px at 6% 48%, ${blobs[5]}, ${blobs[6]}), radial-gradient(circle 220px at 82% 82%, ${blobs[7]}, ${blobs[8]}), linear-gradient(${blobs.slice(0, 3).join(',')})`,
     widget: info ? `linear-gradient(${info.bands.map((b) => rgba(b, alpha)).join(',')})`
@@ -124,7 +128,7 @@ export async function look(weather, s = kho.settings()) {
 /** Dat cac bien mau len trang. */
 export function paint(theme, s = kho.settings()) {
   const root = document.documentElement.style, white = theme.ink === '#ffffff';
-  for (const name of ['ink', 'weekday', 'weekend', 'holiday', 'festival']) root.setProperty(`--${name}`, theme[name]);
+  for (const name of ['ink', 'weekday', 'weekend', 'holiday', 'festival', 'event']) root.setProperty(`--${name}`, theme[name]);
   root.setProperty('--today', theme.today || '#2979ff');
   root.setProperty('--on-today', theme.today && luminance(theme.today) >= 0.35 ? '#1f2440' : '#ffffff');
   root.setProperty('--top', white ? '#ffffff' : `color-mix(in srgb, ${theme.ink} 25%, white)`);
@@ -136,5 +140,5 @@ export function paint(theme, s = kho.settings()) {
 }
 
 /** Nen rieng cua mot ngay; ngay can nho duoc uu tien hon ngay le. */
-export const dayFill = (s, marked, holiday) => (marked && s.remember) || (holiday ? (holiday.dayOff ? s.major : s.minor) : '');
+export const dayFill = (s, marked, holiday, event) => (marked && (s.remember || event)) || (holiday ? (holiday.dayOff ? s.major : s.minor) : '');
 export { luminance, toArgb, fromArgb };

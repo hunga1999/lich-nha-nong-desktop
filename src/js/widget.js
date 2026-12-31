@@ -110,7 +110,7 @@ function renderCalendar() {
       const d = row * 7 + column - blanks + 1;
       if (d < 1 || d > length) { cells.push(el('span')); continue; }
       const date = L.day(year, number, d), lunar = L.lunar(date), holiday = L.holidays(date)[0], isToday = +date === +today;
-      const marked = events.some((e) => L.matches(date, e)), fill = isToday ? '' : H.dayFill(s, marked, holiday);
+      const marked = events.some((e) => L.matches(date, e)), fill = isToday ? '' : H.dayFill(s, marked, holiday, theme.event);
       const names = ['cell', column >= 5 && 'weekend', holiday && (holiday.dayOff ? 'holiday' : 'festival'), [1, 15].includes(lunar.day) && 'special', marked && 'marked',
         picked && +date === +picked && 'chosen', fill && 'filled', isToday && 'now'].filter(Boolean).join(' ');
       cells.push(el('button', { type: 'button', className: names, style: fill ? { '--fill': fill, '--on': onFill(fill) } : {}, onclick: () => change(() => { picked = isToday ? null : date; }) },

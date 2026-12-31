@@ -39,8 +39,8 @@ body { font-size: 12px; line-height: 1.28; }
 .cell.holiday { color: var(--holiday); }
 .cell.festival { color: var(--festival); }
 .cell.special small { color: var(--gold); font-weight: 700; font-size: calc(11px * var(--zoom)); }
-.cell.marked { border-color: #ff8a65; }
-.cell.marked small::after { content: " ●"; color: #ff8a65; font-size: 0.8em; }
+.cell.marked { border-color: var(--event); }
+.cell.marked small::after { content: " ●"; color: var(--event); font-size: 0.8em; }
 .cell.chosen { border-color: #fff; background: #ffffff26; }
 .cell.filled { background: var(--fill); border-color: transparent; }
 .cell.filled, .cell.filled small, .cell.filled small::after { color: var(--on); }

@@ -82,7 +82,7 @@ function renderCalendar() {
     const date = L.day(year, number, d), lunar = L.lunar(date), found = L.holidays(date), holiday = found[0];
     const saved = events.filter((e) => L.matches(date, e)), isToday = +date === +today;
     if (found.length) holidays.push(`${d}/${number}  ·  ${found.map((h) => h.name).join(', ')}`);
-    const fill = !isToday && H.dayFill(s, saved.length, holiday);
+    const fill = !isToday && H.dayFill(s, saved.length, holiday, theme.event);
     const names = [(blanks + d - 1) % 7 >= 5 && 'weekend', holiday && (holiday.dayOff ? 'holiday' : 'festival'), [1, 15].includes(lunar.day) && 'special',
       saved.length && 'marked', +date === +selected && 'chosen', fill && 'filled', isToday && 'now'].filter(Boolean).join(' ');
     const button = el('button', { type: 'button', className: names, style: fill ? { '--fill': fill, '--on': onFill(fill) } : {},
@@ -401,7 +401,7 @@ function renderSettings() {
   }));
   row.scrollLeft = left;
   const random = s.wallpaper === 'random', festive = !!H.festive(s);
-  $('openGallery').textContent = `Kho ${TRANH.length} ảnh`;
+  $('openGallery').textContent = 'Kho ảnh Việt Nam';
   $('random').checked = random;
   $('randomNext').hidden = random && festive;
   $('wallpaperHint').textContent = random && festive ? 'Đang dịp lễ nên dùng hình ngày lễ, hết lễ sẽ lại đổi ảnh ngẫu nhiên'
@@ -418,7 +418,7 @@ function renderSettings() {
     return button;
   }));
   const rows = [['weekday', 'Ngày thường', theme.weekday], ['weekend', 'Thứ 7, Chủ nhật', theme.weekend], ['todayColor', 'Vòng hôm nay', theme.today || '#5b78e0'],
-    ['remember', 'Nền ngày cần nhớ', '#ff8a65'], ['major', 'Nền ngày lễ lớn', theme.holiday], ['minor', 'Nền ngày lễ thường', theme.festival]];
+    ['remember', 'Nền ngày cần nhớ', theme.event], ['major', 'Nền ngày lễ lớn', theme.holiday], ['minor', 'Nền ngày lễ thường', theme.festival]];
   $('calendarColors').replaceChildren(...rows.map(([key, name, fallback]) => {
     const shown = s[key] || fallback;
     return el('button', { type: 'button', className: 'line', onclick: () => pickColor(name, fromArgb(toArgb(shown)), true, (color) => update({ [key]: color ?? '' })) },
@@ -443,7 +443,7 @@ $('randomNext').onclick = () => {
 };
 $('openGallery').onclick = () => {
   const current = H.effective(), order = TRANH.map((t, i) => [i, ...t]).sort((a, b) => a[2].localeCompare(b[2], 'vi'));
-  $('galleryTitle').textContent = `Kho ${TRANH.length} ảnh`;
+  $('galleryTitle').textContent = 'Kho ảnh Việt Nam';
   $('gallery').replaceChildren(...order.map(([i, , name]) => {
     const button = el('button', { type: 'button', onclick: () => { $('galleryDialog').close(); useWallpaper(`lich:${i}`); } },
       el('img', { loading: 'lazy', decoding: 'async', src: H.source(`lich:${i}`), alt: '' }), name);

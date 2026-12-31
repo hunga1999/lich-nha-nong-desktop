@@ -148,7 +148,7 @@ export const TRANH = [
   ["lich_bien_noon","Biển trưa",["#d4f2ff","#ffdf6e","#ffb257","#ffb29e","#aae1fa",115]],
   ["lich_dinh_lang","Đình làng",["#ffdbc7","#ffce6b","#ff9061","#ff9eb5","#aaf6fa",125]],
   ["lich_vuon_cau_nha_tranh","Vườn cau nhà tranh",["#ffe9c7","#ffdc75","#ffac57","#ffa59e","#aadefa",90]],
-  ["lich_vuon_mai","Vườn mai",["#fff3c7","#ffe06c","#ffb857","#ffb69e","#aad0fa",110]],
+  ["lich_vuon_mai","Vườn mai",["#fff2c7","#ffe06c","#ffb857","#ffb69e","#aad0fa",105]],
   ["lich_thap_ba_po_nagar","Tháp Bà Ponagar",["#d4edff","#ffce6b","#ff9061","#ff9eb5","#aad9fa",115]],
   ["lich_dinh_vuong","Dinh Vương",["#ffddc7","#ffd067","#ff9e61","#ff9eac","#aaeffa",85]],
   ["lich_chua_dau","Chùa Dâu",["#ffd6c7","#ffcd6d","#ff8a61","#ff9eb8","#aad9fa",125]],
@@ -176,30 +176,224 @@ export const TRANH = [
   ["lich_motcot","Chùa Một Cột",["#ffdbc7","#ffcd6e","#ff8961","#ff9eb9","#aafafa",70]],
   ["lich_co_to","Cô Tô",["#ffeac7","#ffdd74","#ffb057","#ffa89e","#aadcfa",115]],
   ["lich_hoa_gao_ben_song","Hoa gạo bên sông",["#ffd6c7","#ffcd6c","#ff8c61","#ff9eb7","#aadefa",105]],
+  ["lich3_vuon_ca_phe_buon_ma_thuot","Cà phê Buôn Ma Thuột 3D",["#ffe1c7","#ffd263","#ffaa61","#ff9ea5","#aae9fa",70]],
+  ["lich3_muine_noon","Mũi Né 3D",["#ffe1c7","#ffd262","#ffac61","#ff9ea4","#aae8fa",95]],
+  ["lich3_quanba","Núi đôi Quản Bạ 3D",["#f3ffc7","#ffe269","#ffc157","#ffbb9e","#aaf0fa",85]],
+  ["lich3_rung_tram","Rừng tràm 3D",["#ffebc7","#ffdd73","#ffb157","#ffa89e","#aadbfa",55]],
+  ["lich3_chua_keo","Chùa Keo 3D",["#ffdfc7","#ffd165","#ffa561","#ff9ea8","#aaecfa",95]],
+  ["lich3_halong_noon","Vịnh Hạ Long 3D",["#ffddc7","#ffd066","#ffa061","#ff9eab","#aad3fa",80]],
+  ["lich3_thung_lung_mai_chau","Mai Châu 3D",["#f3ffc7","#ffe269","#ffc157","#ffbb9e","#aaf0fa",75]],
+  ["lich3_cau_ngoi_thanh_toan","Cầu ngói Thanh Toàn 3D",["#ffdbc7","#ffcd6e","#ff8861","#ff9eba","#aafafa",70]],
+  ["lich3_ruong_hoa_cai","Ruộng hoa cải 3D",["#fff6c7","#ffe269","#ffc157","#ffbb9e","#aafae9",85]],
+  ["lich3_bang_lang","Bằng lăng 3D",["#fff6c7","#ffe269","#ffc157","#ffbb9e","#aaf3fa",85]],
+  ["lich3_chua_bai_dinh","Chùa Bái Đính 3D",["#ffdcc7","#ffd067","#ff9c61","#ff9eae","#aaf0fa",105]],
+  ["lich3_duonglam","Làng cổ Đường Lâm 3D",["#ffe0c7","#ffd164","#ffa761","#ff9ea7","#aaebfa",105]],
+  ["lich3_thac_dray_nur","Thác Dray Nur 3D",["#ffefc7","#ffdf6f","#ffbf57","#ffb09e","#aad3fa",120]],
+  ["lich3_nha_san_hoa_ban","Nhà sàn hoa ban 3D",["#f4ffc7","#ffe269","#ffc157","#ffbb9e","#aaf1fa",80]],
+  ["lich3_hon_phu_tu","Hòn Phụ Tử 3D",["#ffe7c7","#ffdb76","#ffa857","#ffa39e","#aadffa",100]],
+  ["lich3_babe","Hồ Ba Bể 3D",["#ffe7c7","#ffdb76","#ffbc61","#ffa29e","#aaf1fa",70]],
+  ["lich3_nha_tho_da_phat_diem","Nhà thờ Phát Diệm 3D",["#ffe2c7","#ffd262","#ffac61","#ff9ea4","#aae8fa",110]],
+  ["lich3_dao_phu_quy","Đảo Phú Quý 3D",["#d4eaff","#ffdb78","#ffb661","#ff9f9e","#aad3fa",115]],
+  ["lich3_ganh_da_dia","Gành Đá Đĩa 3D",["#d4fbff","#ffda7a","#ffb161","#ff9ea1","#aaf2fa",55]],
+  ["lich3_mucang_gold_noon","Mù Cang Chải 3D",["#fff1c7","#ffdf6e","#ffb257","#ffb29e","#aad2fa",75]],
+  ["lich3_hoguom_noon","Hồ Gươm 3D",["#ffe8c7","#ffdc75","#ffaa57","#ffa49e","#aad6fa",95]],
+  ["lich3_cot_co_ha_noi","Cột cờ Hà Nội 3D",["#ffdcc7","#ffd067","#ff9c61","#ff9ead","#aad2fa",110]],
+  ["lich3_ho_coc","Hồ Cốc 3D",["#d4ebff","#ffda79","#ffb461","#ff9e9f","#aad4fa",90]],
+  ["lich3_bacson","Bắc Sơn 3D",["#fff3c7","#ffe06c","#ffb957","#ffb69e","#aacffa",90]],
+  ["lich3_rung_duoc_ca_mau","Rừng đước Cà Mau 3D",["#d4ecff","#ffdf6f","#ffb057","#ffb19e","#aad6fa",55]],
+  ["lich3_yen_tu","Yên Tử 3D",["#ffeec7","#ffde71","#ffba57","#ffad9e","#aad7fa",95]],
+  ["lich3_lyson_noon","Lý Sơn 3D",["#d4fbff","#ffd262","#ffac61","#ff9ea4","#aaf3fa",65]],
+  ["lich3_ha_tien","Hà Tiên 3D",["#ffdbc7","#ffcf69","#ff9861","#ff9eb0","#aaf2fa",90]],
+  ["lich3_ho_thac_ba","Hồ Thác Bà 3D",["#d4fff9","#ffdb77","#ffbc61","#ffa29e","#aafaef",55]],
+  ["lich3_cong_lang","Cổng làng 3D",["#ffe5c7","#ffdb78","#ffb661","#ff9f9e","#aaf3fa",100]],
+  ["lich3_dien_gio_bac_lieu","Điện gió Bạc Liêu 3D",["#ffdcc7","#ffd067","#ff9d61","#ff9ead","#aaf0fa",105]],
+  ["lich3_ao_sung","Ao súng 3D",["#ffdbc7","#ffba6f","#ff6196","#ffb19e","#aad3fa",100]],
+  ["lich3_chua_khmer_nam_bo","Chùa Khmer 3D",["#ffe6c7","#ffdb78","#ffb961","#ffa09e","#aae1fa",110]],
+  ["lich3_song_dua","Sông dừa 3D",["#fff6c7","#ffe269","#ffc157","#ffbb9e","#aaeffa",75]],
+  ["lich3_co_loa","Cổ Loa 3D",["#ffdec7","#ffd065","#ffa261","#ff9eaa","#aaedfa",100]],
+  ["lich3_mocchau_che","Chè Mộc Châu 3D",["#f0ffc7","#ffde70","#ffbc57","#ffae9e","#aaebfa",80]],
+  ["lich3_den_hung","Đền Hùng 3D",["#ffdfc7","#ffd165","#ffa461","#ff9ea8","#aaecfa",110]],
+  ["lich3_khuevan","Khuê Văn Các 3D",["#ffddc7","#ffd067","#ff9e61","#ff9eac","#aaeffa",115]],
+  ["lich3_ho_tuyen_lam","Hồ Tuyền Lâm 3D",["#d4eeff","#ffdc75","#ffac57","#ffa59e","#aadbfa",80]],
+  ["lich3_rung_tram_tra_su","Tràm Trà Sư 3D",["#e1ffc7","#ffe269","#ffc157","#ffbb9e","#d0faaa",55]],
+  ["lich3_trang_ram","Trăng rằm 3D",["#d4e9ff","#ffda7a","#ffb161","#ff9ea1","#aad0fa",55]],
+  ["lich3_ruong_muoi","Ruộng muối 3D",["#d4ebff","#ffda79","#ffb661","#ff9e9e","#aad5fa",95]],
+  ["lich3_nui_coc","Hồ Núi Cốc 3D",["#d4fff9","#ffdb77","#ffbb61","#ffa19e","#aafaef",55]],
+  ["lich3_thanh_nha_ho","Thành nhà Hồ 3D",["#ffe8c7","#ffdc76","#ffbd61","#ffa39e","#aadffa",100]],
+  ["lich3_cho_que","Chợ quê 3D",["#ffe2c7","#ffd262","#ffac61","#ff9ea4","#aae8fa",100]],
+  ["lich3_rung_cao_su","Rừng cao su 3D",["#fff1c7","#ffdf6e","#ffb357","#ffb39e","#aad2fa",55]],
+  ["lich3_thuyen_nan_non_nuoc","Thuyền nan 3D",["#ffe4c7","#ffda79","#ffb461","#ff9e9f","#aae4fa",85]],
+  ["lich3_chua_thay","Chùa Thầy 3D",["#ffdfc7","#ffd165","#ffa461","#ff9ea9","#aaecfa",85]],
+  ["lich3_lang_khai_dinh","Lăng Khải Định 3D",["#ffe9c7","#ffdc75","#ffac57","#ffa59e","#aad3fa",95]],
+  ["lich3_chu_dang_ya","Chư Đăng Ya 3D",["#ffefc7","#ffdf6f","#ffc057","#ffb09e","#aad4fa",55]],
+  ["lich3_nam_du","Nam Du 3D",["#d4f6ff","#ffde70","#ffbc57","#ffae9e","#aae9fa",55]],
+  ["lich3_lang_huong","Làng hương 3D",["#ffdbc7","#ffca76","#ff6f61","#ffb19e","#aafaed",75]],
+  ["lich3_lang_minh_mang","Lăng Minh Mạng 3D",["#ffdcc7","#ffd067","#ff9c61","#ff9eae","#aaf0fa",100]],
+  ["lich3_phuong_ben_ho","Phượng bên hồ 3D",["#ffcac7","#ffca77","#ff6a61","#ffb19e","#aaeffa",115]],
+  ["lich3_cho_ben_thanh","Chợ Bến Thành 3D",["#ffe5c7","#ffdb78","#ffb761","#ff9f9e","#aae2fa",115]],
+  ["lich3_mat_than","Núi Mắt Thần 3D",["#f1ffc7","#ffde70","#ffbc57","#ffae9e","#aaedfa",65]],
+  ["lich3_dam_sen","Đầm sen 3D",["#ffc7d2","#ffbb6b","#ff6180","#ffb19e","#d7faaa",90]],
+  ["lich3_ho_tri_an","Hồ Trị An 3D",["#d4fffd","#ffd163","#ffa961","#ff9ea6","#aafaf7",55]],
+  ["lich3_vuon_cai_mon","Vườn Cái Mơn 3D",["#ffe7c7","#ffdb76","#ffa857","#ffa39e","#aad3fa",85]],
+  ["lich3_guong_nuoc","Guồng nước 3D",["#ffebc7","#ffdd73","#ffb357","#ffa99e","#aadafa",70]],
+  ["lich3_can_gio","Cần Giờ 3D",["#fff6c7","#ffe269","#ffc157","#ffbb9e","#aae0fa",55]],
+  ["lich3_bach_long_vi","Bạch Long Vĩ 3D",["#d4f8ff","#ffde70","#ffbc57","#ffae9e","#aaeefa",60]],
+  ["lich3_ngo_mon_hue","Ngọ Môn Huế 3D",["#ffe0c7","#ffd164","#ffa861","#ff9ea6","#aaeafa",100]],
+  ["lich3_vinh_lang_co","Vịnh Lăng Cô 3D",["#d4ebff","#ffdb78","#ffb761","#ff9f9e","#aad5fa",90]],
+  ["lich3_ruong_bac_thang","Ruộng bậc thang 3D",["#fff6c7","#ffe269","#ffc157","#ffbb9e","#aaeefa",55]],
+  ["lich3_dalat_noon_maianhdao","Mai anh đào Đà Lạt 3D",["#f2ffc7","#ffdb77","#ffb961","#ffa19e","#aaedfa",55]],
+  ["lich3_pac_bo","Pác Bó 3D",["#c7fff0","#ffde70","#ffbc57","#ffae9e","#aafae4",60]],
+  ["lich3_bac_ha","Bắc Hà 3D",["#ffe1c7","#ffd263","#ffab61","#ff9ea5","#aae9fa",110]],
+  ["lich3_hoa_lu","Hoa Lư 3D",["#ffdfc7","#ffd164","#ffa661","#ff9ea8","#aaebfa",90]],
+  ["lich3_dao_binh_ba","Đảo Bình Ba 3D",["#d4f9ff","#ffde70","#ffbc57","#ffae9e","#aaeffa",55]],
+  ["lich3_nho_que","Sông Nho Quế 3D",["#c7fff0","#ffe269","#ffc157","#ffbb9e","#aafae5",80]],
+  ["lich3_mua_dong","Mùa đông 3D",["#d4e8ff","#ffd263","#ffa961","#ff9ea6","#aad0fa",95]],
+  ["lich3_con_dao","Côn Đảo 3D",["#d4eaff","#ffdb78","#ffb961","#ffa09e","#aad4fa",110]],
+  ["lich3_bangioc_noon","Thác Bản Giốc 3D",["#c7fff2","#ffdf6e","#ffb357","#ffb39e","#aafae8",100]],
+  ["lich3_sapa_green_noon","Sa Pa 3D",["#fff6c7","#ffe269","#ffc157","#ffbb9e","#aaf0fa",65]],
+  ["lich3_doi_che","Đồi chè 3D",["#edffc7","#ffde70","#ffbc57","#ffae9e","#aae7fa",55]],
+  ["lich3_thap_po_klong_garai","Tháp Po Klong Garai 3D",["#ffdfc7","#ffd165","#ffa461","#ff9ea9","#aaecfa",80]],
+  ["lich3_tay_phuong","Chùa Tây Phương 3D",["#ffdec7","#ffd066","#ffa161","#ff9eaa","#aaedfa",95]],
+  ["lich3_bau_trang","Bàu Trắng 3D",["#ffe5c7","#ffdb78","#ffb761","#ff9f9e","#aae2fa",110]],
+  ["lich3_nui_sam","Núi Sam 3D",["#f2ffc7","#ffde70","#ffbc57","#ffae9e","#aaeefa",55]],
+  ["lich3_o_quy_ho","Đèo Ô Quy Hồ 3D",["#eeffc7","#ffde70","#ffbc57","#ffae9e","#aae9fa",55]],
+  ["lich3_mui_dien_dai_lanh","Mũi Điện 3D",["#ffe5c7","#ffdb78","#ffb661","#ff9f9e","#aaecfa",100]],
+  ["lich3_ho_dau_tieng","Hồ Dầu Tiếng 3D",["#ffdbc7","#ffcf69","#ff9861","#ff9eb0","#aaf2fa",75]],
+  ["lich3_cuc_hoa_mi","Cúc họa mi 3D",["#efffc7","#ffdf6e","#ffb257","#ffb29e","#aaeafa",100]],
+  ["lich3_longbien","Cầu Long Biên 3D",["#ffdbc7","#ffce6b","#ff9061","#ff9eb5","#aaf6fa",85]],
+  ["lich3_pha_din","Đèo Pha Đin 3D",["#f2ffc7","#ffdb77","#ffbc61","#ffa29e","#aaeefa",70]],
+  ["lich3_thap_binh_son","Tháp Bình Sơn 3D",["#ffdfc7","#ffd165","#ffa461","#ff9ea9","#aaecfa",100]],
+  ["lich3_hagiang_noon","Hà Giang 3D",["#fff6c7","#ffe269","#ffc157","#ffbb9e","#aaf5fa",85]],
+  ["lich3_tra_co","Trà Cổ 3D",["#ffe5c7","#ffda79","#ffb461","#ff9e9f","#aad6fa",100]],
+  ["lich3_hon_chong_nha_trang","Hòn Chồng 3D",["#d4f9ff","#ffd262","#ffad61","#ff9ea3","#aaeffa",85]],
+  ["lich3_bai_tu_long","Bái Tử Long 3D",["#d4fffb","#ffd066","#ff9f61","#ff9eab","#aafaf3",55]],
+  ["lich3_luy_tre_lang","Lũy tre làng 3D",["#ffe8c7","#ffdc75","#ffaa57","#ffa49e","#aadefa",95]],
+  ["lich3_doi_co_hong","Đồi cỏ hồng 3D",["#ffdbc7","#ffca78","#ff6761","#ffb19e","#aafae9",90]],
+  ["lich3_cau_ngoi_phat_diem","Cầu ngói Phát Diệm 3D",["#ffdec7","#ffd065","#ffa261","#ff9eaa","#aaedfa",75]],
+  ["lich3_mui_ca_mau","Mũi Cà Mau 3D",["#ffdbc7","#ffcc70","#ff8361","#ff9ebd","#aafaf7",105]],
+  ["lich3_caurong_noon","Cầu Rồng 3D",["#ffe8c7","#ffdc76","#ffaa57","#ffa49e","#aad2fa",95]],
+  ["lich3_deo_hai_van","Đèo Hải Vân 3D",["#eeffc7","#ffde70","#ffbc57","#ffae9e","#aae9fa",60]],
+  ["lich3_fansipan_noon","Fansipan 3D",["#d4ebff","#ffdc76","#ffaa57","#ffa49e","#aad4fa",115]],
+  ["lich3_van_long","Vân Long 3D",["#ffdbc7","#ffce6b","#ff8f61","#ff9eb5","#aaf6fa",55]],
+  ["lich3_trangan_noon","Tràng An 3D",["#d4eaff","#ffd065","#ffa261","#ff9eaa","#aad3fa",55]],
+  ["lich3_ho_lak","Hồ Lắk 3D",["#ffdbc7","#ffcf69","#ff9661","#ff9eb1","#aaf3fa",55]],
+  ["lich3_sen_dong_thap","Sen Đồng Tháp 3D",["#d4eaff","#ffbb6c","#ff6184","#ffb19e","#aad4fa",85]],
+  ["lich3_thacbac","Thác Bạc 3D",["#ffebc7","#ffdd73","#ffb257","#ffa89e","#aaf0fa",125]],
+  ["lich3_vo_ca_hoang_hon","Vó cá hoàng hôn 3D",["#ffdbc7","#ffce6c","#ff8e61","#ff9eb6","#aaf7fa",55]],
+  ["lich3_cu_lao_cham","Cù Lao Chàm 3D",["#d4f9ff","#ffde70","#ffbc57","#ffae9e","#aaf0fa",55]],
+  ["lich3_duong_dong_lua","Đường đồng lúa 3D",["#ebffc7","#ffdb77","#ffbb61","#ffa29e","#aae4fa",70]],
+  ["lich3_gat_lua","Mùa gặt 3D",["#ffedc7","#ffde71","#ffb957","#ffad9e","#aad7fa",80]],
+  ["lich3_nui_ba_vi","Núi Ba Vì 3D",["#f4ffc7","#ffe269","#ffc157","#ffbb9e","#aaf1fa",55]],
+  ["lich3_hang_rai","Hang Rái 3D",["#ffddc7","#ffd066","#ffa061","#ff9eab","#aafaf8",85]],
+  ["lich3_bien_ho_pleiku","Biển Hồ Pleiku 3D",["#d4f3ff","#ffde70","#ffbc57","#ffae9e","#aae4fa",60]],
+  ["lich3_nui_ba_den","Núi Bà Đen 3D",["#fff6c7","#ffe269","#ffc157","#ffbb9e","#aaf3fa",55]],
+  ["lich3_pho_co_hoi_an","Phố cổ Hội An 3D",["#ffe0c7","#ffd263","#ffa961","#ff9ea6","#aae9fa",100]],
+  ["lich3_lang_hoa","Làng hoa 3D",["#ffdbc7","#ffcc72","#ff7c61","#ff9ec1","#aafaf4",110]],
+  ["lich3_thienmu_noon","Chùa Thiên Mụ 3D",["#ffe2c7","#ffd262","#ffac61","#ff9ea4","#aaf5fa",100]],
+  ["lich3_thac_nuoc","Thác nước 3D",["#ffebc7","#ffdd73","#ffb457","#ffaa9e","#aaeefa",120]],
+  ["lich3_vinh_vinh_hy","Vịnh Vĩnh Hy 3D",["#d4f9ff","#ffde70","#ffbc57","#ffae9e","#aaeffa",55]],
+  ["lich3_vuon_thanh_long","Vườn thanh long 3D",["#fff6c7","#ffe269","#ffc157","#ffbb9e","#aafaf0",80]],
+  ["lich3_san_phoi_thoc","Sân phơi thóc 3D",["#ffe7c7","#ffdb77","#ffba61","#ffa19e","#aae1fa",110]],
+  ["lich3_do_son","Đồ Sơn 3D",["#ffdbc7","#ffcf68","#ff9a61","#ff9eaf","#aaf1fa",100]],
+  ["lich3_nui_langbiang","Núi Langbiang 3D",["#fff6c7","#ffe269","#ffc157","#ffbb9e","#aaf8fa",55]],
+  ["lich3_ta_xua","Tà Xùa 3D",["#fff6c7","#ffe269","#ffc157","#ffbb9e","#aaf5fa",55]],
+  ["lich3_doi_cat","Đồi cát 3D",["#ffdcc7","#ffd067","#ff9d61","#ff9ead","#aaeffa",70]],
+  ["lich3_con_son","Côn Sơn 3D",["#ffe2c7","#ffd262","#ffae61","#ff9ea3","#aae7fa",85]],
+  ["lich3_mekong_noon","Sông Mê Kông 3D",["#ffe6c7","#ffdb77","#ffb961","#ffa19e","#aae1fa",95]],
+  ["lich3_trau_ve_chieu","Trâu về chiều 3D",["#ffe3c7","#ffd361","#ffb061","#ff9ea1","#aae6fa",90]],
+  ["lich3_gian_bau_muop","Giàn bầu mướp 3D",["#ffe9c7","#ffdc75","#ffab57","#ffa59e","#aaeffa",80]],
+  ["lich3_hon_trong_mai_sam_son","Hòn Trống Mái 3D",["#ffe9c7","#ffdc75","#ffad57","#ffa69e","#aafaf9",85]],
+  ["lich3_rung_cuc_phuong","Rừng Cúc Phương 3D",["#e7ffc7","#ffe269","#ffc157","#ffbb9e","#d8faaa",60]],
+  ["lich3_den_tran","Đền Trần 3D",["#ffdec7","#ffd165","#ffa361","#ff9eaa","#aaedfa",105]],
+  ["lich3_thac_pongour","Thác Pongour 3D",["#d4e9ff","#ffdc74","#ffaf57","#ffa79e","#aad2fa",120]],
+  ["lich3_cau_can_tho","Cầu Cần Thơ 3D",["#ffe6c7","#ffdb78","#ffb861","#ffa09e","#aad2fa",95]],
+  ["lich3_vuon_dao","Vườn đào 3D",["#ffdbc7","#ffca78","#ff6a61","#ffb19e","#aafaea",100]],
+  ["lich3_lungcu","Cột cờ Lũng Cú 3D",["#fff6c7","#ffe269","#ffc157","#ffbb9e","#aaf1fa",85]],
+  ["lich3_dan_vit","Đàn vịt 3D",["#ffe8c7","#ffdc76","#ffa957","#ffa49e","#aadffa",85]],
+  ["lich3_cho_noi","Chợ nổi 3D",["#ffe6c7","#ffdb78","#ffb761","#ff9f9e","#aae2fa",95]],
+  ["lich3_dam_o_loan","Đầm Ô Loan 3D",["#d4ebff","#ffdc75","#ffad57","#ffa69e","#aad6fa",55]],
+  ["lich3_ho_ta_dung","Hồ Tà Đùng 3D",["#d4feff","#ffd262","#ffac61","#ff9ea3","#aaf8fa",55]],
+  ["lich3_chua_but_thap","Chùa Bút Tháp 3D",["#efffc7","#ffe269","#ffc157","#ffbb9e","#aaeafa",90]],
+  ["lich3_chuahuong","Chùa Hương 3D",["#d4eaff","#ffd165","#ffa561","#ff9ea8","#aad4fa",55]],
+  ["lich3_toa_thanh_tay_ninh","Tòa thánh Tây Ninh 3D",["#ffe6c7","#ffdb78","#ffb861","#ffa09e","#aae2fa",115]],
+  ["lich3_hangmua","Hang Múa 3D",["#fff6c7","#ffe269","#ffc157","#ffbb9e","#aaf1fa",100]],
+  ["lich3_chua_thap","Chùa tháp 3D",["#ffe0c7","#ffd163","#ffa961","#ff9ea6","#aaf2fa",105]],
+  ["lich3_tan_cuong","Chè Tân Cương 3D",["#eeffc7","#ffda7a","#ffb161","#ff9ea1","#aae8fa",55]],
+  ["lich3_bien_noon","Biển trưa 3D",["#d4ebff","#ffdb78","#ffb661","#ff9f9e","#aad4fa",105]],
+  ["lich3_dinh_lang","Đình làng 3D",["#ffdfc7","#ffd165","#ffa461","#ff9ea9","#aaecfa",90]],
+  ["lich3_vuon_cau_nha_tranh","Vườn cau nhà tranh 3D",["#ffe5c7","#ffda79","#ffb561","#ff9e9e","#aaf1fa",110]],
+  ["lich3_vuon_mai","Vườn mai 3D",["#ffeec7","#ffde70","#ffbd57","#ffaf9e","#aaeffa",85]],
+  ["lich3_thap_ba_po_nagar","Tháp Bà Ponagar 3D",["#ffdcc7","#ffd067","#ff9e61","#ff9ead","#aaeffa",110]],
+  ["lich3_dinh_vuong","Dinh Vương 3D",["#ffe1c7","#ffd263","#ffaa61","#ff9ea5","#aaf1fa",105]],
+  ["lich3_chua_dau","Chùa Dâu 3D",["#ffddc7","#ffd066","#ffa061","#ff9eab","#aaeefa",110]],
+  ["lich3_tha_dieu","Cánh diều chiều 3D",["#ffdbc7","#ffcd6d","#ff8961","#ff9eb9","#aafafa",105]],
+  ["lich3_catba","Cát Bà 3D",["#d4fffb","#ffcf69","#ff9561","#ff9eb2","#aafaf3",55]],
+  ["lich3_nam_cat_tien","Nam Cát Tiên 3D",["#e9ffc7","#ffde70","#ffbc57","#ffae9e","#aae2fa",55]],
+  ["lich3_tam_dao","Tam Đảo 3D",["#ffddc7","#ffd067","#ff9e61","#ff9eac","#aaeffa",55]],
+  ["lich3_cay_da_gieng_nuoc","Cây đa giếng nước 3D",["#ffe0c7","#ffd163","#ffa961","#ff9ea6","#aaedfa",105]],
+  ["lich3_doi_co","Đồi cọ 3D",["#f2ffc7","#ffde70","#ffbc57","#ffae9e","#aaeefa",55]],
+  ["lich3_cau_khi","Cầu khỉ 3D",["#fff3c7","#ffe06c","#ffb957","#ffb69e","#aacffa",85]],
+  ["lich3_na_hang","Na Hang 3D",["#d4ebff","#ffe269","#ffc157","#ffbb9e","#aad4fa",70]],
+  ["lich3_nha_rong_tay_nguyen","Nhà rông 3D",["#ffe4c7","#ffda79","#ffb461","#ff9e9f","#aae4fa",105]],
+  ["lich3_cauvang_noon","Cầu Vàng 3D",["#e8ffc7","#ffde70","#ffbd57","#ffaf9e","#aadffa",55]],
+  ["lich3_bep_cui","Bếp củi 3D",["#ffe4c7","#ffda79","#ffb361","#ff9ea0","#aae4fa",115]],
+  ["lich3_dien_bien","Điện Biên 3D",["#fff0c7","#ffdf6f","#ffb057","#ffb19e","#aad3fa",115]],
+  ["lich3_rung_thong_ho","Rừng thông bên hồ 3D",["#d4ecff","#ffde70","#ffbc57","#ffae9e","#aad6fa",80]],
+  ["lich3_canh_dong_thot_not","Đồng Thốt Nốt 3D",["#ffedc7","#ffdd72","#ffb757","#ffab9e","#aad8fa",60]],
+  ["lich3_thanh_dia_my_son","Mỹ Sơn 3D",["#ffe0c7","#ffd164","#ffa661","#ff9ea7","#aaeffa",55]],
+  ["lich3_lang_non","Làng nón 3D",["#ffe4c7","#ffda79","#ffb361","#ff9e9f","#aae4fa",115]],
+  ["lich3_cay_rom","Cây rơm 3D",["#ffebc7","#ffdd73","#ffb257","#ffa99e","#aadafa",95]],
+  ["lich3_sen_can_canh","Bông sen 3D",["#ffdbc7","#ffbb6b","#ff6180","#ffb19e","#aacdfa",70]],
+  ["lich3_cau_ngoi","Cầu ngói 3D",["#ffe0c7","#ffd164","#ffa761","#ff9ea7","#aaeafa",60]],
+  ["lich3_bien_thuyen_thung","Thuyền thúng 3D",["#ffe5c7","#ffda79","#ffb661","#ff9e9e","#aae3fa",110]],
+  ["lich3_vung_tau","Vũng Tàu 3D",["#ebffc7","#ffdb77","#ffbc61","#ffa29e","#aae4fa",70]],
+  ["lich3_motcot","Chùa Một Cột 3D",["#ffddc7","#ffd067","#ff9e61","#ff9eac","#aaeffa",100]],
+  ["lich3_co_to","Cô Tô 3D",["#d4ebff","#ffdb77","#ffbc61","#ffa29e","#aad5fa",105]],
+  ["lich3_hoa_gao_ben_song","Hoa gạo bên sông 3D",["#ffdbc7","#ffcd6d","#ff8a61","#ff9eb9","#aaf9fa",80]],
 ];
 
 /** Hinh nen ve san: [khoa, ten]. */
 export const HINH = [
   ["sunrise","Bình minh"],
+  ["sunrise3d","Bình minh 3D"],
   ["sea","Biển xanh"],
+  ["sea3d","Biển xanh 3D"],
   ["forest","Rừng thông"],
+  ["forest3d","Rừng thông 3D"],
   ["blossom","Hoa đào"],
+  ["blossom3d","Hoa đào 3D"],
   ["night","Đêm trăng"],
+  ["night3d","Đêm trăng 3D"],
   ["halong","Hạ Long"],
+  ["halong3d","Hạ Long 3D"],
   ["turtle","Hồ Gươm"],
+  ["turtle3d","Hồ Gươm 3D"],
   ["pagoda","Một Cột"],
+  ["pagoda3d","Một Cột 3D"],
   ["hue","Cố đô Huế"],
+  ["hue3d","Cố đô Huế 3D"],
   ["hoian","Phố Hội"],
+  ["hoian3d","Phố Hội 3D"],
   ["trangan","Tràng An"],
+  ["trangan3d","Tràng An 3D"],
   ["sapa","Sa Pa"],
+  ["sapa3d","Sa Pa 3D"],
   ["fansipan","Fansipan"],
+  ["fansipan3d","Fansipan 3D"],
   ["bridge","Cầu Vàng"],
+  ["bridge3d","Cầu Vàng 3D"],
   ["muine","Mũi Né"],
+  ["muine3d","Mũi Né 3D"],
   ["market","Chợ nổi"],
+  ["market3d","Chợ nổi 3D"],
   ["paddy","Lúa chín"],
+  ["paddy3d","Lúa chín 3D"],
   ["lotus","Đầm sen"],
+  ["lotus3d","Đầm sen 3D"],
   ["buffalo","Chiều quê"],
+  ["buffalo3d","Chiều quê 3D"],
   ["gate","Cổng làng"],
+  ["gate3d","Cổng làng 3D"],
   ["tet","Tết"],
   ["hungking","Giỗ Tổ"],
   ["national","Cờ đỏ"],
@@ -404,12 +598,26 @@ export const MAU = {
   "#ff9eab",
   "#aaeefa"
  ],
+ "sunrise3d": [
+  "#ffdec7",
+  "#ffd165",
+  "#ffa261",
+  "#ff9eaa",
+  "#aaedfa"
+ ],
  "sea": [
   "#d4efff",
   "#ffdd72",
   "#ffb557",
   "#ffaa9e",
   "#aaddfa"
+ ],
+ "sea3d": [
+  "#d4e9ff",
+  "#ffdb77",
+  "#ffba61",
+  "#ffa19e",
+  "#aad1fa"
  ],
  "forest": [
   "#c7ffca",
@@ -418,6 +626,13 @@ export const MAU = {
   "#ffae9e",
   "#aafaae"
  ],
+ "forest3d": [
+  "#f1ffc7",
+  "#ffd261",
+  "#ffae61",
+  "#ff9ea2",
+  "#aaedfa"
+ ],
  "blossom": [
   "#ffc7e1",
   "#ffb879",
@@ -425,11 +640,130 @@ export const MAU = {
   "#ffb19e",
   "#aae4fa"
  ],
+ "blossom3d": [
+  "#ffc7de",
+  "#ffb976",
+  "#ff6196",
+  "#ffb19e",
+  "#aadffa"
+ ],
  "night": [
   "#d4dfff",
   "#ffde70",
   "#ffbc57",
   "#ffae9e",
+  "#aaedfa"
+ ],
+ "night3d": [
+  "#d4e8ff",
+  "#ffde70",
+  "#ffbc57",
+  "#ffae9e",
+  "#aacffa"
+ ],
+ "halong3d": [
+  "#ffdbc7",
+  "#ffcd6f",
+  "#ff8561",
+  "#ff9ebb",
+  "#aafaf8"
+ ],
+ "turtle3d": [
+  "#ffdbc7",
+  "#ffce6c",
+  "#ff8f61",
+  "#ff9eb6",
+  "#aaf7fa"
+ ],
+ "pagoda3d": [
+  "#ffdbc7",
+  "#ffcf68",
+  "#ff9b61",
+  "#ff9eae",
+  "#aaf1fa"
+ ],
+ "hue3d": [
+  "#ffdec7",
+  "#ffd165",
+  "#ffa361",
+  "#ff9ea9",
+  "#aaecfa"
+ ],
+ "hoian3d": [
+  "#d4e7ff",
+  "#ffd164",
+  "#ffa661",
+  "#ff9ea7",
+  "#aacefa"
+ ],
+ "trangan3d": [
+  "#fff6c7",
+  "#ffe269",
+  "#ffc157",
+  "#ffbb9e",
+  "#aad2fa"
+ ],
+ "sapa3d": [
+  "#fff6c7",
+  "#ffe269",
+  "#ffc157",
+  "#ffbb9e",
+  "#aaf9fa"
+ ],
+ "fansipan3d": [
+  "#d4eaff",
+  "#ffde70",
+  "#ffbc57",
+  "#ffae9e",
+  "#aad2fa"
+ ],
+ "bridge3d": [
+  "#d4e8ff",
+  "#ffde70",
+  "#ffbb57",
+  "#ffae9e",
+  "#aacffa"
+ ],
+ "muine3d": [
+  "#ffdbc7",
+  "#ffcf68",
+  "#ff9a61",
+  "#ff9eaf",
+  "#aaf1fa"
+ ],
+ "market3d": [
+  "#ffe6c7",
+  "#ffdb78",
+  "#ffb861",
+  "#ffa09e",
+  "#aad3fa"
+ ],
+ "paddy3d": [
+  "#ffeec7",
+  "#ffde70",
+  "#ffbb57",
+  "#ffae9e",
+  "#aad6fa"
+ ],
+ "lotus3d": [
+  "#ffc7d2",
+  "#ffbb6b",
+  "#ff6182",
+  "#ffb19e",
+  "#aad0fa"
+ ],
+ "buffalo3d": [
+  "#ffe4c7",
+  "#ffda79",
+  "#ffb361",
+  "#ff9ea0",
+  "#aae4fa"
+ ],
+ "gate3d": [
+  "#ffdec7",
+  "#ffd065",
+  "#ffa261",
+  "#ff9eaa",
   "#aaedfa"
  ]
 };
@@ -1155,23 +1489,56 @@ export const NHAC = {
   "{t} có mưa, đón con nhớ mang thêm áo mưa nhỏ",
   "{t} mưa, giữ chân khô ráo bạn nhé"
  ],
+ "RAIN_NIGHT": [
+  "{t} có mưa, ra ngoài nhớ cầm theo ô nhé",
+  "{t} mưa, đường tối lại trơn, đi chậm thôi nha",
+  "{t} có mưa, thu quần áo vào kẻo ướt nhé",
+  "{t} mưa rả rích, pha cốc trà nóng cho ấm nhé",
+  "{t} có mưa, đóng cửa sổ trước khi ngủ bạn nhé"
+ ],
  "HEAT": [
-  "Trời nóng lắm, nhớ uống nhiều nước và tránh nắng trưa",
-  "Nắng gắt đấy, đừng quên bình nước mang theo nha",
-  "Nóng quá, làm cốc nước mát rồi hãy làm tiếp nhé",
-  "Trời oi bức, mặc đồ thoáng cho dễ chịu bạn nhé",
-  "Nắng như đổ lửa, hạn chế ra ngoài từ 11h đến 15h",
-  "Trời nóng, để ý ông bà và trẻ nhỏ trong nhà nhé",
-  "Nóng thế này, ăn thêm trái cây cho mát người nha",
-  "Đừng để điều hoà quá lạnh kẻo sốc nhiệt bạn nhé"
+  [
+   "Hôm nay nóng tới {max}°, việc ngoài trời làm sớm cho mát nhé",
+   "Nay nắng nóng {max}°, nhớ mang theo bình nước nha",
+   "Sáng còn dịu, tranh thủ đi chợ trước khi nắng gắt nhé",
+   "Hôm nay oi bức, mặc đồ thoáng cho dễ chịu bạn nhé"
+  ],
+  [
+   "Trưa nóng lắm, hạn chế ra ngoài đến 15h nhé",
+   "Nắng như đổ lửa, nghỉ trưa chỗ mát bạn nhé",
+   "Trưa nay nóng, để ý ông bà và trẻ nhỏ trong nhà nhé",
+   "Nóng quá, làm cốc nước mát rồi hãy làm tiếp nhé"
+  ],
+  [
+   "Chiều còn nóng, uống thêm nước bạn nhé",
+   "Nắng chiều vẫn gắt, đợi dịu bớt rồi hãy ra đồng nhé",
+   "Chiều oi, ăn thêm trái cây cho mát người nha",
+   "Đừng để điều hoà quá lạnh kẻo sốc nhiệt bạn nhé"
+  ],
+  [
+   "Tối còn oi, mở cửa cho thoáng nhà nhé",
+   "Tối nóng, đừng tắm đêm kẻo cảm bạn nhé",
+   "Tối oi bức, uống đủ nước trước khi ngủ nha",
+   "Đêm nóng, đừng để quạt thổi thẳng vào người nhé"
+  ]
  ],
  "SUN": [
-  "Nắng to, đội mũ và mặc áo chống nắng nhé",
-  "Ra đường nhớ che nắng kẻo rát da nha",
-  "Tia UV cao, thoa kem chống nắng rồi hãy đi",
-  "Nắng đẹp mà gắt, nhớ đeo kính râm nhé",
-  "Nắng lên mạnh, giữ da và mắt cho kỹ bạn nhé",
-  "Trời nắng rực, chọn đường có bóng cây mà đi"
+  [
+   "Lát nữa nắng to, đội mũ và mặc áo chống nắng nhé",
+   "Tia UV hôm nay cao, thoa kem chống nắng rồi hãy đi",
+   "Sáng ra đường nhớ mang theo kính râm nhé",
+   "Hôm nay nắng gắt, chọn đường có bóng cây mà đi"
+  ],
+  [
+   "Trưa nắng gắt, tránh ra ngoài lúc này nhé",
+   "Nắng trưa rát lắm, nhớ che kín tay và mặt nha",
+   "Tia UV đang cao nhất, ở chỗ râm bạn nhé"
+  ],
+  [
+   "Nắng chiều còn gắt, ra ngoài nhớ đội mũ nhé",
+   "Chiều vẫn nắng rát, che nắng cẩn thận nha",
+   "Nắng xiên chói mắt, chạy xe nhớ đeo kính nhé"
+  ]
  ],
  "COLDER": [
   "Mai trời trở lạnh, lấy sẵn áo ấm từ tối nay nhé",
@@ -1183,22 +1550,51 @@ export const NHAC = {
   "Mai lạnh đấy, dậy nhớ uống cốc nước ấm"
  ],
  "COLD": [
-  "Trời lạnh rồi, mặc ấm vào kẻo ốm bạn nhé",
-  "Se lạnh đấy, khoác thêm áo cho ấm nha",
-  "Lạnh thế này, ăn gì nóng nóng cho ấm bụng nhé",
-  "Trời rét, nhớ đi tất và giữ ấm cổ",
-  "Sáng nay lạnh, tắm nước ấm và đừng tắm khuya",
-  "Gió lạnh, chạy xe nhớ đeo găng tay nha",
-  "Trời lạnh, nhớ hỏi thăm ông bà giữ ấm nhé",
-  "Lạnh rồi, pha ấm trà gừng cho cả nhà đi"
+  [
+   "Sáng nay lạnh, mặc ấm rồi hãy ra đường nhé",
+   "Sáng rét, uống cốc nước ấm cho tỉnh người nha",
+   "Gió lạnh, chạy xe sớm nhớ đeo găng tay nha",
+   "Sáng lạnh, ăn bát gì nóng cho ấm bụng nhé"
+  ],
+  [
+   "Trưa vẫn lạnh, ăn món nóng cho ấm bụng nhé",
+   "Trưa trời rét, nghỉ trưa nhớ đắp chăn bạn nhé",
+   "Trưa còn lạnh, tắm gội lúc này là ấm nhất đấy"
+  ],
+  [
+   "Chiều lạnh dần, khoác thêm áo khi về nhé",
+   "Chiều rét, nhớ hỏi thăm ông bà giữ ấm nhé",
+   "Chiều lạnh, quàng khăn giữ ấm cổ bạn nha",
+   "Chiều trở lạnh, pha ấm trà gừng cho cả nhà đi"
+  ],
+  [
+   "Tối lạnh, đi tất và đắp chăn ấm bạn nhé",
+   "Đêm nay rét, đừng tắm khuya nha",
+   "Tối trời lạnh, ngâm chân nước ấm rồi ngủ nhé",
+   "Đêm lạnh, đừng đốt than sưởi trong phòng kín nhé"
+  ]
  ],
  "GAP": [
-  "Sáng tối se lạnh, mang theo áo khoác mỏng nhé",
-  "Trưa ấm nhưng tối lạnh, nhớ cầm áo khoác nha",
-  "Ngày đêm chênh nhiệt, để ý cổ họng bạn nhé",
-  "Sáng mát trưa ấm, mặc nhiều lớp cho tiện nha",
-  "Thời tiết đỏng đảnh, giữ sức khoẻ bạn nhé",
-  "Về muộn thì nhớ khoác áo, tối trời lạnh đấy"
+  [
+   "Sáng mát trưa ấm, mặc nhiều lớp cho tiện nha",
+   "Sáng se lạnh, mang theo áo khoác mỏng nhé",
+   "Sáng lạnh nhưng trưa ấm lên, đừng mặc dày quá nhé"
+  ],
+  [
+   "Trưa ấm nhưng tối lạnh, đừng cất áo khoác vội nhé",
+   "Trưa ấm rồi, cởi bớt áo kẻo ra mồ hôi nha",
+   "Ngày đêm chênh nhiệt, để ý cổ họng bạn nhé"
+  ],
+  [
+   "Chiều về trời se lại, nhớ cầm áo khoác nha",
+   "Về muộn thì nhớ khoác áo, tối trời lạnh đấy",
+   "Chiều tối nhiệt độ xuống nhanh, giữ ấm bạn nhé"
+  ],
+  [
+   "Đêm lạnh hơn ban ngày nhiều, đắp thêm chăn nhé",
+   "Tối se lạnh, ra ngoài khoác thêm áo nha",
+   "Gần sáng trời lạnh, đóng bớt cửa sổ bạn nhé"
+  ]
  ],
  "FOG": [
   "{t} sương mù dày, đi chậm thôi bạn nhé",
@@ -1209,40 +1605,93 @@ export const NHAC = {
   "{t} mờ sương, qua đường nhớ nhìn kỹ hai bên"
  ],
  "DUST": [
-  "Không khí hôm nay bụi, đeo khẩu trang giữ sức khoẻ nhé",
-  "Bụi mịn nhiều, ra đường nhớ khẩu trang nha",
-  "Không khí kém, hôm nay tập thể dục trong nhà thôi",
-  "Trời nhiều bụi, đóng bớt cửa sổ bạn nhé",
-  "Bụi cao, về nhà nhớ rửa mặt và súc miệng",
-  "Không khí không tốt, để trẻ chơi trong nhà nhé"
+  [
+   "Sáng nay bụi nhiều, đeo khẩu trang rồi hãy đi nhé",
+   "Sáng không khí kém, tập thể dục trong nhà thôi nha",
+   "Trời nhiều bụi, khoan mở cửa sổ buổi sáng bạn nhé"
+  ],
+  [
+   "Trưa không khí vẫn bụi, ra ngoài nhớ khẩu trang nha",
+   "Bụi mịn nhiều, ăn trưa trong nhà cho lành nhé",
+   "Không khí không tốt, để trẻ chơi trong nhà nhé"
+  ],
+  [
+   "Chiều về nhớ đeo khẩu trang, không khí đang bụi đấy",
+   "Bụi cao, về nhà nhớ rửa mặt và súc miệng",
+   "Chiều nay không khí kém, hoãn chạy bộ một hôm nhé"
+  ],
+  [
+   "Tối không khí còn bụi, đóng cửa sổ khi ngủ nhé",
+   "Tối bụi nhiều, rửa mũi bằng nước muối rồi ngủ nha",
+   "Không khí tối nay kém, đi dạo để hôm khác bạn nhé"
+  ]
  ],
  "WIND": [
-  "Hôm nay gió to, đi đường chậm một chút nhé",
-  "Gió hơi mạnh đấy, chạy xe cẩn thận nha",
-  "Gió lớn, cài chặt cửa và cất chậu cây trên cao",
-  "Gió thổi mạnh, tránh đi dưới biển quảng cáo nhé",
-  "Trời lộng gió, phơi đồ nhớ kẹp cho chắc",
-  "Gió mạnh, giữ chắc tay lái bạn nhé"
+  [
+   "Hôm nay gió to, đi đường chậm một chút nhé",
+   "Sáng gió mạnh, giữ chắc tay lái bạn nhé",
+   "Trời lộng gió, phơi đồ nhớ kẹp cho chắc"
+  ],
+  [
+   "Trưa gió lớn, tránh đi dưới biển quảng cáo nhé",
+   "Gió đang mạnh, cất chậu cây trên cao xuống nha",
+   "Trưa lộng gió, để ý đồ đang phơi nhé"
+  ],
+  [
+   "Chiều gió to, chạy xe về cẩn thận nha",
+   "Chiều gió mạnh, buộc lại mái bạt, giàn cây nhé",
+   "Gió lớn, về nhà nhớ thu đồ đang phơi nha"
+  ],
+  [
+   "Tối gió mạnh, cài chặt cửa trước khi ngủ nhé",
+   "Đêm nay gió lớn, cất đồ ngoài hiên vào nha",
+   "Tối lộng gió, ra ngoài khoác thêm áo bạn nhé"
+  ]
  ],
  "WALK": [
-  "Không khí trong lành, rảnh thì ra ngoài đi dạo một chút nhé",
-  "Hôm nay không khí tốt, đi bộ hít thở cho khoẻ nha",
-  "Không khí sạch, mở toang cửa đón gió vào nhà nhé",
-  "Trời trong veo, chạy bộ vài vòng thì tuyệt",
-  "Không khí đẹp, đưa người thân ra ngoài đi dạo đi",
-  "Ít bụi lắm, hôm nay tập ngoài trời được đấy",
-  "Không khí mát sạch, hít một hơi thật sâu nhé",
-  "Khí trời tốt, đạp xe đi làm thử một hôm xem"
+  [
+   "Sáng nay không khí trong lành, đi bộ một vòng nhé",
+   "Không khí sạch, mở toang cửa đón gió vào nhà nhé",
+   "Sáng ít bụi, tập thể dục ngoài trời được đấy",
+   "Khí trời tốt, đạp xe đi làm thử một hôm xem"
+  ],
+  [
+   "Không khí sạch, ăn trưa xong đi vài bước nhé",
+   "Trưa trời trong, ra chỗ có bóng cây hít thở chút nha",
+   "Không khí đang tốt, mở cửa cho nhà thoáng nhé"
+  ],
+  [
+   "Chiều nay không khí tốt, chạy bộ vài vòng thì tuyệt",
+   "Chiều ít bụi, đưa các bé ra ngoài chơi nhé",
+   "Không khí chiều sạch, tan làm đi dạo một chút nha"
+  ],
+  [
+   "Tối không khí trong lành, đi dạo cho dễ ngủ nhé",
+   "Tối ít bụi, mở cửa sổ đón gió mát nha",
+   "Không khí tối nay sạch, ra hiên ngồi hóng mát nhé"
+  ]
  ],
  "PLAIN": [
-  "Chúc bạn một ngày bình an nhé",
-  "Đi đâu cũng nhớ giữ sức khoẻ bạn nhé",
-  "Hôm nay cũng cố gắng vừa sức thôi nha",
-  "Nhớ ăn đúng bữa đừng bỏ đói mình nhé",
-  "Mong ngày hôm nay nhẹ nhàng với bạn",
-  "Làm gì thì làm, nhớ nghỉ ngơi một chút",
-  "Chúc bạn gặp toàn chuyện vui hôm nay",
-  "Ra đường cẩn thận, về nhà bình an nhé"
+  [
+   "Chúc bạn một ngày bình an nhé",
+   "Hôm nay cũng cố gắng vừa sức thôi nha",
+   "Nhớ ăn sáng rồi hãy đi bạn nhé"
+  ],
+  [
+   "Trưa rồi, nhớ ăn đúng bữa đừng bỏ đói mình nhé",
+   "Nghỉ trưa một chút cho chiều tỉnh táo nha",
+   "Làm gì thì làm, nhớ nghỉ ngơi một chút"
+  ],
+  [
+   "Chiều rồi, cố nốt rồi về với gia đình nhé",
+   "Chiều nay ra đường cẩn thận, về nhà bình an nhé",
+   "Mong buổi chiều nhẹ nhàng với bạn"
+  ],
+  [
+   "Tối rồi, nghỉ ngơi cho lại sức bạn nhé",
+   "Chúc bạn một buổi tối bình an",
+   "Ngủ sớm giữ sức khoẻ bạn nhé"
+  ]
  ]
 };
 
