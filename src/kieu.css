@@ -1,7 +1,7 @@
 /* Ba kieu nen dac Giay do (.edge), Toan canh (.sheet), Son mai (.frame). Mau do kieu.js dat; ban web chep nguyen tep nay. */
 @font-face { font-family: "So Lich"; src: url("font/so_lich.ttf"); font-display: block; }
 .art, #dateRow, #range { display: none; }
-/* Mua, sao, suong: kieu nen anh ve kin man hinh sau cac the, kieu nen dac ve trong o tranh */
+/* Nang, mua, sao, suong: kieu nen anh ve kin man hinh sau cac the, kieu nen dac ve trong o tranh */
 .sky { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .art .sky { position: absolute; z-index: auto; }
 
@@ -37,8 +37,7 @@ body.frame:not([data-kind])::after { content: ""; position: fixed; z-index: -1; 
 .art[data-light=grey] img { filter: saturate(0.72); }
 .art[data-light=night] { background: #5c6ea3 !important; }
 .art[data-light=night] img { filter: saturate(0.62); }
-.art::after { content: ""; position: absolute; inset: 0; background: var(--glow, linear-gradient(transparent, transparent)), var(--shade, linear-gradient(transparent, transparent)); }
-#weather .art.sunny { --glow: radial-gradient(circle 24rem at 88% 0, #fff3c48c, #fff3c42e 40%, #fff3c400); }
+.art::after { content: ""; position: absolute; inset: 0; background: var(--shade, linear-gradient(transparent, transparent)); }
 .edge .art { height: 21rem; --shade: linear-gradient(transparent 62%, color-mix(in srgb, var(--bg) 59%, transparent) 83%, var(--bg) 99%); }
 .sheet .art { height: 24rem; --shade: linear-gradient(color-mix(in srgb, var(--bg) 69%, transparent), color-mix(in srgb, var(--bg) 47%, transparent) 40%, transparent 80%); }
 .sheet .art::before { content: ""; position: absolute; z-index: 1; inset: auto 0 -1px; height: 1.75rem; border-radius: 1.75rem 1.75rem 0 0; background: var(--bg); }

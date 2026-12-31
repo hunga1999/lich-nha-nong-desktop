@@ -1,6 +1,7 @@
 // Ba kieu nen dac: Giay do, Toan canh, Son mai. Mau chu co dinh, tranh co cho rieng o dau trang.
 // Ban web chep nguyen tep nay cung kieu.css, dung sua ben do.
 import { KIEU, NEO, CANH, TOI } from './bo-mau.js';
+import { isWarm } from './hieu-ung.js';
 import { toArgb, fromArgb, luminance } from './mau.js';
 
 export const skinOf = (style) => KIEU[style] ?? null;
@@ -30,7 +31,7 @@ export function cropAt(ratio, anchor, width, height) {
 /** Anh sang phu len tranh. Hinh ngay le, anh rieng va canh dem giu nguyen mau. */
 export function lightOf(key, holiday, code, isDay, hour = new Date().getHours()) {
   if (key === 'photo' || holiday || TOI.includes(key)) return 'day';
-  return !isDay ? 'night' : code > 2 ? 'grey' : hour < 7 || hour >= 16 ? 'warm' : 'day';
+  return !isDay ? 'night' : code > 2 ? 'grey' : isWarm(hour) ? 'warm' : 'day';
 }
 
 /** Mau sang dat len giay thi lam dam lai cho doc duoc, giu nguyen sac. */
@@ -69,7 +70,7 @@ const fit = (box) => {
   if (image?.naturalWidth && box.clientHeight) image.style.objectPosition = `50% ${cropAt(image.naturalHeight / image.naturalWidth, anchor, box.clientWidth, box.clientHeight)}%`;
 };
 const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver((entries) => entries.forEach((e) => fit(e.target)));
-/** Dat tranh vao cac o .art cua trang; [art] la { url, anchor, light, sunny }. */
+/** Dat tranh vao cac o .art cua trang; [art] la { url, anchor, light }. */
 export function showArt(art) {
   document.querySelectorAll('.art').forEach((box) => {
     if (!box.firstElementChild) {
@@ -83,7 +84,6 @@ export function showArt(art) {
     if (!art) return;
     anchor = art.anchor;
     box.dataset.light = art.light;
-    box.classList.toggle('sunny', art.sunny);
     const image = box.firstElementChild;
     if (image.getAttribute('src') !== art.url) image.src = art.url; else fit(box);
   });

@@ -140,7 +140,7 @@ async function skinLook(weather, s, key) {
     onToday: s.todayColor ? '' : skin.onAccent,
     // Toan canh lay mau ngay can nho theo anh; Giay do va Son mai co mau rieng
     event: s.style === 'scene' ? eventFrom(own?.[4] ?? '#80deea', today) : skin.event,
-    art: { url, anchor, light: lightOf(key, holiday, code, isDay), sunny: isDay && code <= 2 },
+    art: { url, anchor, light: lightOf(key, holiday, code, isDay) },
     app: skin.background,
     widget: s.style === 'scene' && info ? `linear-gradient(${veil}, ${veil}), url("${url}") 50% ${cropAt(info.ratio, anchor, innerWidth, innerHeight)}% / cover` : skin.background,
   };
