@@ -22,6 +22,12 @@ export function draw(g, effect, heavy, w, h, time, warm = false) {
     [[0, 0.55], [0.4, 0.18], [1, 0]].forEach(([at, a]) => glow.addColorStop(at, `rgba(${color},${(a * power).toFixed(3)})`));
     g.fillStyle = glow;
     g.fillRect(0, 0, w, h);
+  } else if (effect === 'rainbow') {
+    // Khung det thi tam vong nam duoi chan khung, khong thi ra ca vong tron
+    const tall = h > w, x = w * (tall ? 0.3 : 0.42), y = h * (tall ? 0.62 : 1.18), radius = tall ? Math.min(w, h * 0.56) : Math.min(w * 0.66, h), bow = g.createRadialGradient(x, y, radius * 0.9, x, y, radius);
+    ['138,92,255,0', '138,92,255,0.25', '61,139,255,0.31', '70,201,107,0.31', '255,224,74,0.35', '255,154,60,0.35', '255,75,75,0.31', '255,75,75,0'].forEach((c, i, all) => bow.addColorStop(i / (all.length - 1), `rgba(${c})`));
+    g.fillStyle = bow;
+    g.fillRect(0, 0, w, h);
   } else if (effect === 'stars') {
     for (let i = 0; i < 38 * wide; i++) {
       const twinkle = 0.55 + 0.45 * Math.sin(time * (0.6 + noise(i, 3)) + i);

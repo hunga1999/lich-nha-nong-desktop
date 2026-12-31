@@ -98,6 +98,16 @@ test('nắng: chói dần từ góc phải, chiều ngả cam, không quá gắt
   for (let t = 0; t < 10; t += 0.3) { const a = +stops(t, false)[1].match(/([\d.]+)\)$/)[1]; assert.ok(a > 0.3 && a <= 0.551, `${a}`); }
 });
 
+test('cầu vồng đơn giản: đỉnh vòng nằm trong khung, cả khung cao lẫn khung dẹt', () => {
+  for (const [w, h] of [[420, 860], [500, 150], [1600, 900]]) {
+    const p = pen(), made = [];
+    p.g.createRadialGradient = (...a) => { made.push(a); return { addColorStop() {} }; };
+    draw(p.g, 'rainbow', false, w, h, 1);
+    const [[x, y, , , , radius]] = made;
+    assert.ok(x > 0 && x < w && y - radius > 0 && y - radius < h * 0.5, `${w}x${h}`);
+  }
+});
+
 test('mưa to nhiều hạt hơn, chớp chỉ lóe trong cơn dông', () => {
   const count = (heavy) => { const p = pen(); draw(p.g, 'rain', heavy, 420, 400, 1); return p.points.length; };
   assert.equal(count(true), 2 * count(false));
