@@ -5,6 +5,12 @@ export const inApp = !!tauri;
 export const label = globalThis.__TAURI_INTERNALS__?.metadata?.currentWindow?.label ?? '';
 
 export const invoke = (name, args) => (inApp ? tauri.core.invoke(name, args) : Promise.resolve(null));
+/** Cua so dang hien that su (khong nam trong khay hay thu nho); mo bang trinh duyet thi luon dung. */
+export async function windowShown() {
+  if (!inApp) return true;
+  const window = tauri.window.getCurrentWindow();
+  return await window.isVisible() && !await window.isMinimized();
+}
 export const listen = (name, run) => (inApp ? tauri.event.listen(name, (e) => run(e.payload)) : Promise.resolve(() => {}));
 
 export const DEFAULTS = {

@@ -2,6 +2,7 @@ import * as L from './lich.js';
 import * as kho from './kho.js';
 import * as H from './hinh-nen.js';
 import { preview, readable, showArt } from './kieu.js';
+import { showSky, pauseSky } from './hieu-ung.js';
 import { TRANH, HINH } from './du-lieu.js';
 import { advice } from './loi-nhac.js';
 import { describe, iconUrl, airLevel, fetchWeather, parseWeather, searchPlace } from './thoi-tiet.js';
@@ -54,6 +55,7 @@ async function applyTheme() {
   document.body.classList.toggle('festive', occasion && !theme.skin);
   document.body.classList.toggle('tall', occasion && !!theme.skin);
   showArt(theme.art);
+  showSky(weather?.expired ? null : weather, !!theme.skin);
 }
 async function renderAll() {
   weather = parseWeather(kho.forecast());
@@ -571,6 +573,12 @@ setUpPicker();
 await renderAll();
 show(location.hash.slice(1) || 'calendar');
 setInterval(renderClock, 5000);
+// Dong cua so la an vao khay: ngung hieu ung cho nhe may, mo lai thi chay tiep
+const checkWindow = () => kho.windowShown().then((shown) => pauseSky(!shown)).catch(() => {});
+kho.listen('hidden', () => pauseSky(true));
+addEventListener('focus', checkWindow);
+setInterval(checkWindow, 5000);
+checkWindow();
 
 let shownDay = L.key(L.today());
 async function tick() {
