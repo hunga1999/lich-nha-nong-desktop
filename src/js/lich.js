@@ -78,9 +78,10 @@ export function lunar(date) {
   const id = key(date);
   if (cache.has(id)) return cache.get(id);
   const number = julianDay(date), year = date.getFullYear();
-  const k = Math.floor((number - 2415021.076998695) / MONTH);
-  let start = newMoonDay(k + 1);
-  if (start > number) start = newMoonDay(k);
+  let k = Math.floor((number - 2415021.076998695) / MONTH) + 1;
+  let start = newMoonDay(k);
+  // Co khi phai lui hai ky trang: lui mot thi 7/5/2054 va 9/4/2062 ra ngay 0
+  while (start > number) start = newMoonDay(--k);
   let a11 = month11(year), b11 = a11, lunarYear;
   if (a11 >= start) {
     lunarYear = year;

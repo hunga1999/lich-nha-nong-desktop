@@ -121,3 +121,27 @@ test('kho tranh đủ tệp, đủ tên, đủ màu', () => {
   }
   assert.ok(TUC_NGU.length >= 300);
 });
+
+/** Cung bo ngay voi LunarCalendarTest cua ban Android. */
+test('Tết, tháng nhuận và ngày âm liên tục 1900-2100', () => {
+  const check = (text, day, month, year, leap = false) =>
+    assert.deepEqual(L.lunar(L.day(...text.split('-').map(Number))), { day, month, year, leap }, text);
+  for (const text of ['2028-01-26', '2029-02-13', '2030-02-02', '2031-01-23', '2032-02-11', '2033-01-31',
+    '2034-02-19', '2035-02-08', '2036-01-28', '2037-02-15']) check(text, 1, 1, +text.slice(0, 4));
+  check('2028-06-23', 1, 5, 2028, true);
+  check('2031-04-21', 1, 3, 2031, true);
+  check('2033-12-22', 1, 11, 2033, true);
+  check('2036-07-23', 1, 6, 2036, true);
+  // Truoc day hai ngay nay ra ngay 0
+  check('2054-05-07', 30, 3, 2054);
+  check('2062-04-09', 30, 2, 2062);
+
+  // Ngay am chi co the tang mot, hoac ve mung 1 sau ngay 29 hay 30
+  let date = L.day(1900, 2, 1), last = L.lunar(date).day;
+  while (date.getFullYear() <= 2100) {
+    date = L.addDays(date, 1);
+    const { day } = L.lunar(date);
+    assert.equal(day, day === 1 && last >= 29 ? 1 : last + 1, L.key(date));
+    last = day;
+  }
+});
