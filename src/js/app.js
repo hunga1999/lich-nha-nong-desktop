@@ -4,6 +4,8 @@ import * as H from './hinh-nen.js';
 import { preview, readable, showArt } from './kieu.js';
 import { showSky, pauseSky } from './hieu-ung.js';
 import { skyOf } from './troi.js';
+import { eclipseNow, monthEvents } from './nhat-thuc.js';
+import { drawChart } from './bieu-do.js';
 import { TRANH, HINH } from './du-lieu.js';
 import { advice } from './loi-nhac.js';
 import { describe, iconUrl, airLevel, fetchWeather, parseWeather, searchPlace } from './thoi-tiet.js';
@@ -56,8 +58,13 @@ async function applyTheme() {
   document.body.classList.toggle('festive', occasion && !theme.skin);
   document.body.classList.toggle('tall', occasion && !!theme.skin);
   showArt(theme.art);
-  // Tranh dem thuong da co trang san
-  showSky(skyOf(weather, { lunarDay: theme.behind.url ? 0 : L.lunar(L.today()).day }), !!theme.skin, theme.behind);
+  renderSky();
+}
+/** Mat troi, mat trang chay theo gio; goi lai moi phut. */
+function renderSky() {
+  const at = kho.place();
+  showSky(skyOf(weather, { lunarDay: theme.open ? L.lunar(L.today()).day : 0, disc: !!theme.disc,
+    eclipse: at && ((solar) => eclipseNow(Date.now(), at.lat, at.lon, solar)) }), !!theme.skin, theme.behind);
 }
 async function renderAll() {
   weather = parseWeather(kho.forecast());
@@ -103,12 +110,15 @@ function renderCalendar() {
   $('grid').replaceChildren(...cells);
   $('goToday').hidden = +selected === +today && today.getMonth() + 1 === number && today.getFullYear() === year;
 
+  // Nhat thuc, nguyet thuc, sao bang
+  const wonders = monthEvents(year, number, kho.place());
   const names = L.holidays(selected).map((h) => h.name).join(', ');
   const forecast = weather?.days.find((d) => d.date === L.key(selected));
   const hours = L.luckyHours(selected);
   $('detail').replaceChildren(
     text('b', `${L.WEEKDAYS[selected.getDay()]}, ${two(selected.getDate())}/${two(selected.getMonth() + 1)}/${selected.getFullYear()}`, 'title'),
     [`${L.lunarText(selected)} · Ngày ${L.dayName(selected)}`, names && `🎉 ${names}`,
+      ...monthEvents(selected.getFullYear(), selected.getMonth() + 1, kho.place()).filter((e) => e.date.getDate() === selected.getDate()).map((e) => e.line),
       ...events.filter((e) => L.matches(selected, e)).map((e) => `⭕ ${L.eventTitle(e)}`),
       forecast && `Thời tiết: ${describe(forecast.code)}, ${forecast.min}° / ${forecast.max}°, mưa ${forecast.rain}%`].filter(Boolean).join('\n'),
     text('b', '\nGiờ hoàng đạo\n', 'gold'), `${hours.slice(0, 3).join('  ·  ')}\n${hours.slice(3).join('  ·  ')}`);
@@ -121,8 +131,9 @@ function renderCalendar() {
   $('bigMonth').textContent = `Tháng ${selected.getMonth() + 1}, ${selected.getFullYear()}`;
   $('bigLunar').textContent = lunar.day;
   $('bigLunarMonth').textContent = `tháng ${lunar.month}${lunar.leap ? ' nhuận' : ''}\nâm lịch`;
+  holidays.push(...wonders.map((e) => `${e.date.getDate()}/${number}  ·  ${e.line}`));
   $('monthHolidays').hidden = !holidays.length;
-  $('monthHolidays').replaceChildren(text('b', 'Ngày lễ trong tháng', 'title'), holidays.join('\n'));
+  $('monthHolidays').replaceChildren(text('b', wonders.length ? 'Ngày lễ và hiện tượng trong tháng' : 'Ngày lễ trong tháng', 'title'), holidays.join('\n'));
 }
 
 function showMonth(date, pick = date) {
@@ -258,26 +269,6 @@ function renderClock() {
   $('lunar').textContent = `${L.lunarText(today)}\n${document.body.classList.contains('festive') ? term.replace(' · ', '\n') : term}`;
 }
 
-function drawChart(hours) {
-  const svg = (tag, attrs, content) => {
-    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
-    for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
-    if (content) node.textContent = content;
-    return node;
-  };
-  const temps = hours.map((h) => h.temp), low = Math.min(...temps), span = Math.max(1, Math.max(...temps) - low);
-  const step = 340 / hours.length, x = (i) => 10 + step * (i + 0.5), y = (t) => 96 - (t - low) / span * 72;
-  const nodes = hours.map((h, i) => svg('rect', { x: x(i) - step * 0.3, y: 128 - h.rain * 0.55, width: step * 0.6, height: h.rain * 0.55, rx: 2, fill: '#81d4fa88' }));
-  nodes.push(svg('polyline', { points: hours.map((h, i) => `${x(i)},${y(h.temp)}`).join(' '), fill: 'none', stroke: '#ffe082', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }));
-  hours.forEach((h, i) => {
-    if (i % 3) return;
-    nodes.push(svg('circle', { cx: x(i), cy: y(h.temp), r: 3 }), svg('text', { x: x(i), y: y(h.temp) - 8, 'text-anchor': 'middle' }, `${h.temp}°`),
-      svg('text', { x: x(i), y: 145, 'text-anchor': 'middle' }, `${h.time.slice(0, 2)}h`));
-  });
-  $('chart').replaceChildren(...nodes);
-  $('chart').setAttribute('aria-label', `Nhiệt độ 24 giờ tới từ ${low} đến ${Math.max(...temps)} độ`);
-}
-
 const hourItem = (h, i) => el('div', { className: i === 0 ? 'hour first' : 'hour' }, text('small', i === 0 ? 'Bây giờ' : h.time), icon(h.code, h.isDay), text('b', `${h.temp}°`), text('small', `${h.rain}%`));
 function showDay(d) {
   const date = L.fromKey(d.date);
@@ -325,7 +316,7 @@ function renderWeather() {
     $('tomorrow').replaceChildren(icon(next.code), el('span', {}, text('div', 'Ngày mai ›'), text('small', `${describe(next.code)} · Mưa ${next.rain}% · ÂL ${L.lunarShort(L.lunar(L.addDays(today, 1)))}`)), text('b', `${next.min}° / ${next.max}°`));
   }
   $('hours').replaceChildren(...w.hours.map(hourItem));
-  drawChart(w.hours);
+  drawChart($('chart'), w.hours);
   $('days').replaceChildren(...w.days.slice(0, 7).map((d) => {
     const date = L.fromKey(d.date);
     return el('button', { type: 'button', className: 'line', onclick: () => showDay(d) },
@@ -543,7 +534,7 @@ async function check() {
   checking = true;
   try {
     const sent = kho.get('sent', {});
-    const result = due({ settings: kho.settings(), events: kho.events(), weather: parseWeather(kho.forecast()), sent });
+    const result = due({ settings: kho.settings(), events: kho.events(), weather: parseWeather(kho.forecast()), sent, place: kho.place() });
     // Luu truoc khi gui: thong bao loi cung khong gui lap di lap lai moi phut
     if (JSON.stringify(result.sent) !== JSON.stringify(sent)) await kho.set('sent', result.sent);
     for (const item of result.list) await kho.invoke('notify', item).catch(console.warn);
@@ -591,6 +582,7 @@ async function tick() {
     shownDay = today;
     await renderAll();
   }
+  await renderMinute();
   const record = kho.forecast(), age = Date.now() - (record?.at ?? 0);
   // Vua loi thi doi 2 phut roi thu lai, khong goi mang lien tuc
   if (kho.place() && age > kho.settings().interval * 60000 && Date.now() - tried > 120000) {
@@ -599,7 +591,16 @@ async function tick() {
   }
   await check();
 }
-let tried = 0;
+let tried = 0, shownMinute = '';
+/** Moi phut: mat troi, mat trang nhich di; luc moc hay lan thi doi ca nen ngay dem. */
+async function renderMinute() {
+  const minute = Math.floor(Date.now() / 60000);
+  if (minute === shownMinute) return;
+  shownMinute = minute;
+  const was = weather?.isDay;
+  weather = parseWeather(kho.forecast());
+  if (weather && weather.isDay !== was) await renderAll(); else renderSky();
+}
 await kho.listen('tick', tick);
 await kho.listen('refresh', refresh);
 await kho.listen('open', ({ tab: target, date, add } = {}) => {

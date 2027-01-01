@@ -1,6 +1,6 @@
 // Tai va doc du bao Open-Meteo. Giu nguyen du lieu goc, moi lan doc tinh lai theo gio hien tai nhu ban Android:
 // mat mang vai hom van con du bao, qua 3 tieng thi so do cu duoc thay bang du bao cua gio nay.
-import { isWet } from './troi.js';
+import { isWet, dayAt } from './troi.js';
 import { joinPlace } from './dia-danh.js';
 
 const STALE = 3 * 60 * 60 * 1000;
@@ -12,7 +12,7 @@ export function describe(code) {
     61: 'Mưa nhỏ', 66: 'Mưa nhỏ', 80: 'Mưa nhỏ', 63: 'Mưa vừa', 81: 'Mưa vừa', 65: 'Mưa to', 67: 'Mưa to', 82: 'Mưa to' };
   if (table[code]) return table[code];
   if (code >= 51 && code <= 57) return 'Mưa phùn';
-  if (code >= 71 && code <= 86) return 'Tuyết rơi';
+  if (code >= 71 && code <= 86) return { 71: 'Tuyết nhẹ', 85: 'Tuyết nhẹ', 75: 'Tuyết dày', 86: 'Tuyết dày' }[code] ?? 'Tuyết rơi';
   return code >= 95 ? 'Dông sét' : 'Không rõ';
 }
 
@@ -55,7 +55,7 @@ export async function fetchWeather(place) {
     getJson(`${API}?${at}&forecast_days=10`
       + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_gusts_10m'
       + '&hourly=temperature_2m,weather_code,is_day,precipitation_probability,relative_humidity_2m,apparent_temperature,wind_speed_10m'
-      + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,apparent_temperature_max,wind_speed_10m_max,uv_index_max,sunrise,sunset'),
+      + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,apparent_temperature_max,wind_speed_10m_max,uv_index_max,sunrise,sunset,moonrise,moonset,moon_phase'),
     getJson(`${AIR}?${at}&current=us_aqi,pm2_5`).catch(() => null),
   ]);
   const record = { name: place.name, lat: place.lat, lon: place.lon, at: Date.now(), data, air: air?.current ?? null };
@@ -71,6 +71,8 @@ export async function searchPlace(query) {
   return found.map((r) => ({ name: joinPlace([r.name, r.admin1, r.country_code === 'VN' ? null : r.country]), lat: r.latitude, lon: r.longitude }));
 }
 
+const clockOf = (time) => time?.slice(11, 16) || null;
+
 /** Doc ban ghi theo thoi diem [now]; null neu chua co. expired la du bao da het han. */
 export function parseWeather(record, now = Date.now()) {
   if (!record) return null;
@@ -79,7 +81,7 @@ export function parseWeather(record, now = Date.now()) {
   const local = new Date(now + (data.utc_offset_seconds ?? 0) * 1000).toISOString();
   const thisHour = local.slice(0, 13), today = local.slice(0, 10);
   const round = (value) => Math.round(value ?? 0);
-  const all = h.time.map((t, i) => ({ date: t.slice(0, 10), time: t.slice(11, 16), temp: round(h.temperature_2m[i]),
+  const all = h.time.map((t, i) => ({ date: t.slice(0, 10), time: t.slice(11, 16), temp: round(h.temperature_2m[i]), exact: h.temperature_2m[i] ?? 0,
     code: h.weather_code[i], isDay: h.is_day[i] === 1, rain: h.precipitation_probability[i] ?? 0 }));
   const first = h.time.findIndex((t) => t.slice(0, 13) >= thisHour);
   const hours = first < 0 ? [] : all.slice(first, first + 24);
@@ -87,13 +89,17 @@ export function parseWeather(record, now = Date.now()) {
     min: round(d.temperature_2m_min[i]), rain: d.precipitation_probability_max[i] ?? 0, feelsMax: round(d.apparent_temperature_max[i]),
     wind: round(d.wind_speed_10m_max[i]), uv: round(d.uv_index_max[i]), sunrise: d.sunrise[i].slice(11, 16), sunset: d.sunset[i].slice(11, 16),
     hours: all.filter((item) => item.date === date) })).filter((item) => item.date >= today);
+  // Gio moc, gio lan, pha cua trang; ban ghi cu khong co
+  const moons = !d.moon_phase ? [] : d.time.flatMap((date, i) => (date < today || d.moon_phase[i] == null ? [] : [{ rise: clockOf(d.moonrise?.[i]), set: clockOf(d.moonset?.[i]), phase: d.moon_phase[i] }]));
   const isForecast = now - record.at > STALE, hour = isForecast ? hours[0] : null;
   const reading = (name) => round(hour ? h[name][first] : current[name]);
   const code = hour?.code ?? current.weather_code;
   return {
     place: record.name, at: record.at, isForecast, expired: !days.length || !hours.length,
     temp: reading('temperature_2m'), feels: reading('apparent_temperature'), humidity: reading('relative_humidity_2m'),
-    wind: reading('wind_speed_10m'), code, isDay: hour?.isDay ?? current.is_day === 1,
+    wind: reading('wind_speed_10m'), code,
+    // Theo gio moc, gio lan de khoi cho lan tai sau moi biet mat troi da lan
+    isDay: dayAt(+local.slice(11, 13) * 60 + +local.slice(14, 16), days[0], hour?.isDay ?? current.is_day === 1), offset: data.utc_offset_seconds ?? null, moons,
     gust: isForecast ? 0 : round(current.wind_gusts_10m), // ban ghi cu khong co
     justRained: !isWet(code) && first >= 0 && all.slice(Math.max(0, first - 2), first + 1).some((item) => isWet(item.code)),
     // Chat luong khong khi khong co du bao, so cu thi bo

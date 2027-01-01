@@ -1496,6 +1496,13 @@ export const NHAC = {
   "{t} mưa rả rích, pha cốc trà nóng cho ấm nhé",
   "{t} có mưa, đóng cửa sổ trước khi ngủ bạn nhé"
  ],
+ "SNOW": [
+  "{t} có tuyết, mặc thật ấm và đi giày chống trơn nhé",
+  "{t} tuyết rơi, đường trơn lắm, đi chậm thôi bạn nhé",
+  "{t} có tuyết, nhớ quàng khăn và đeo găng tay nha",
+  "{t} tuyết rơi, che chắn cho cây và vật nuôi nhé",
+  "{t} có tuyết, đi đèo dốc nhớ xem đường trước nha"
+ ],
  "HEAT": [
   [
    "Hôm nay nóng tới {max}°, việc ngoài trời làm sớm cho mát nhé",

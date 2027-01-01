@@ -4,8 +4,19 @@
 /* Nang, mua, sao, suong: kieu nen anh ve kin man hinh sau cac the, kieu nen dac ve trong o tranh */
 .sky { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .art .sky { position: absolute; z-index: auto; }
-/* Nuoc mua tren mep cac the */
+/* Nuoc, tuyet, suong tren mep cac the */
 .rim { position: fixed; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* Bieu do 24 gio */
+#chart { display: block; width: 100%; fill: var(--ink); font-size: 11px; --heat: var(--warm, #ffd36b); --wet: var(--rain, #7ccbff); touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: default; }
+#chart .warm { fill: var(--heat); stop-color: var(--heat); }
+#chart .rain { fill: var(--wet); stop-color: var(--wet); }
+#chart .curve { fill: none; stroke: var(--heat); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+#chart .back { opacity: 0.09; }
+#chart .band { opacity: 0.19; }
+#chart .name { opacity: 0.78; }
+#chart .none { opacity: 0.5; }
+#chart .value { font-weight: 600; }
 
 .styles { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
 .styles button { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding: 0.5rem 0.2rem; border-radius: 1rem; }
@@ -103,8 +114,6 @@ body.frame:not([data-kind])::after { content: ""; position: fixed; z-index: -1; 
 .skin .hour.first { background: var(--selected); border-color: transparent; }
 .skin .hour small:last-child { color: var(--rain); }
 .skin .scroller { scrollbar-color: var(--line) transparent; }
-.skin #chart rect { fill: var(--rain); opacity: 0.5; }
-.skin #chart polyline { stroke: var(--warm); }
 .skin .switch { border-color: var(--muted); background: transparent; }
 .skin .switch::before { background: var(--muted); }
 .skin .switch:checked { background: var(--accent); border-color: var(--accent); box-shadow: none; }

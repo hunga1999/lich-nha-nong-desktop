@@ -5,6 +5,7 @@ import { luminance, toArgb, fromArgb, toHsv, fromHsv, eventFrom } from './mau.js
 import { skinOf, skyPicture, anchorOf, cropAt, lightOf, paintSkin } from './kieu.js';
 import * as kho from './kho.js';
 import { sky } from './thoi-tiet.js';
+import { suited } from './doi-sang.js';
 
 export const HOLIDAY_KEYS = ['tet', 'hungking', 'national', 'midautumn', 'newyear', 'valentine', 'women', 'children', 'vulan', 'teacher', 'christmas'];
 /** Kho cua che do ngau nhien: hinh nen ve san (tru ngay le) va tranh lich bloc. */
@@ -60,10 +61,9 @@ export function dayPicture(date) {
 
 // Ba tong mau (tren, giua, duoi) va mau chu rut tu hinh, de widget va hop thoai cung tong voi nen
 const measured = new Map();
-export async function measure(key) {
-  const url = source(key);
+export async function measure(key, url = source(key)) {
   if (!url) return null;
-  const id = key === 'photo' ? url : key;
+  const id = url;
   if (measured.has(id)) return measured.get(id);
   const image = new Image();
   // Khong dung decode(): trang dang bi cua so khac che thi no treo mai
@@ -92,14 +92,22 @@ export async function measure(key) {
   return result;
 }
 
+/** Ban ngay hay dem o noi dang xem; chua co thoi tiet thi theo dong ho. */
+const dayNow = (weather) => weather?.isDay ?? (new Date().getHours() >= 6 && new Date().getHours() < 18);
+
 /** Moi thu can de ve: mau chu, mau lich, nen app, nen widget. */
 export async function look(weather, s = kho.settings()) {
   let key = effective(s);
   if (skinOf(s.style)) return skinLook(weather, s, key);
-  let info = null;
+  let info = null, url = null, open = true;
   if (key !== 'auto') {
-    info = await measure(key).catch(() => null);
-    if (!info) key = 'auto'; // anh hong hoac da xoa thi ve nen theo thoi tiet
+    url = source(key);
+    // Tranh hop voi buoi nay: canh ngay thanh canh dem va nguoc lai; hinh ngay le giu nguyen
+    const fit = HOLIDAY_KEYS.includes(key) ? { url, sky: false } : await suited(url, !dayNow(weather), key === 'photo').catch(() => null);
+    url = fit?.url ?? url;
+    open = !!fit?.sky;
+    info = await measure(key, url).catch(() => null);
+    if (!info) { key = 'auto'; open = true; } // anh hong hoac da xoa thi ve nen theo thoi tiet
   }
   const own = paletteOf(key), auto = own?.[0] ?? info?.ink ?? '#ffffff';
   const palette = s.textColor === 'auto' ? own : null;
@@ -112,6 +120,8 @@ export async function look(weather, s = kho.settings()) {
   // Vat chinh cua hinh ngay le nam o 27% den 54% chieu cao, cua so ngang phai keo hinh len moi thay tron
   return {
     key, ink, auto, today,
+    // Troi co cho de ve mat troi, mat trang chay theo gio
+    open, disc: open && key !== 'photo',
     // Theo bo mau cua anh dang hien, ke ca khi nguoi dung tu chon mau chu
     event: eventFrom(own?.[4] ?? '#80deea', today || '#3d7bff'),
     weekday: s.weekday || ink,
@@ -120,11 +130,11 @@ export async function look(weather, s = kho.settings()) {
     festival: palette?.[4] ?? '#80deea',
     bands: info?.bands ?? null,
     // Canh cho giot nuoc be cong, phai khop voi app va widget ben duoi
-    behind: key !== 'auto' ? { url: source(key), y: HOLIDAY_KEYS.includes(key) ? 0.36 : 0.5, dim: d, veil: [[0, top[0]], [0.18, top[1]], [0.45, top[2]]] }
+    behind: key !== 'auto' ? { url, y: HOLIDAY_KEYS.includes(key) ? 0.36 : 0.5, dim: d, veil: [[0, top[0]], [0.18, top[1]], [0.45, top[2]]] }
       : s.style === 'normal' ? { colors: NEN.tron[now] }
         : { colors: blobs.slice(0, 3), blobs: [[0.82, 0.82, 220, blobs[7], blobs[8]], [0.06, 0.48, 230, blobs[5], blobs[6]], [0.88, 0.14, 260, blobs[3], blobs[4]]] },
     widgetBehind: { colors: info ? info.bands.map((b) => rgba(b, 1)) : NEN[s.style][now] },
-    app: key !== 'auto' ? `linear-gradient(${top[0]}, ${top[1]} 18%, ${top[2]} 45%), linear-gradient(${d}, ${d}), url("${source(key)}") center ${HOLIDAY_KEYS.includes(key) ? '36%' : '50%'} / cover`
+    app: key !== 'auto' ? `linear-gradient(${top[0]}, ${top[1]} 18%, ${top[2]} 45%), linear-gradient(${d}, ${d}), url("${url}") center ${HOLIDAY_KEYS.includes(key) ? '36%' : '50%'} / cover`
       : s.style === 'normal' ? `linear-gradient(${NEN.tron[now].join(',')})`
         : `radial-gradient(circle 260px at 88% 14%, ${blobs[3]}, ${blobs[4]}), radial-gradient(circle 230px at 6% 48%, ${blobs[5]}, ${blobs[6]}), radial-gradient(circle 220px at 82% 82%, ${blobs[7]}, ${blobs[8]}), linear-gradient(${blobs.slice(0, 3).join(',')})`,
     widget: info ? `linear-gradient(${info.bands.map((b) => rgba(b, alpha)).join(',')})`

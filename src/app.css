@@ -100,7 +100,6 @@ nav.choices button { font-size: 0.94rem; min-height: 2.75rem; }
 #days .line { min-height: 3.6rem; }
 #days .line b { min-width: 5.2rem; text-align: right; }
 #days small { display: block; }
-#chart { display: block; width: 100%; fill: var(--ink); font-size: 11px; }
 
 /* Cai dat */
 .switch { appearance: none; -webkit-appearance: none; flex: 0 0 auto; width: 2.7rem; height: 1.6rem; margin: 0; border-radius: 1rem; border: 1.5px solid #ffffff80; background: #ffffff1f; position: relative; cursor: pointer; transition: background 0.2s; }

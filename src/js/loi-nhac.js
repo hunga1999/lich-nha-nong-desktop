@@ -3,6 +3,8 @@ import { NHAC as SAY, DEP as NICE } from './du-lieu.js';
 import { key, addDays, dayOfYear } from './lich.js';
 
 const RAIN_CODES = [61, 63, 65, 66, 67, 80, 81, 82];
+const SNOW_CODES = [71, 73, 75, 77, 85, 86];
+export const isSnow = (code) => SNOW_CODES.includes(code);
 const HEAVY_CODES = [65, 67, 82];
 const mark = (before, text, after) => `${before} ${text} ${after}`;
 
@@ -46,11 +48,14 @@ export function advice(weather, today, hour) {
   if (day.wind >= 62) lines.push(mark('🌪️', 'Gió giật mạnh lắm, hạn chế ra đường và để ý tin bão nhé', '⚠️'));
   else if ((tomorrow?.wind ?? 0) >= 62) lines.push(mark('🌪️', 'Mai gió rất mạnh, tối nay nhớ xem tin bão nhé', '⚠️'));
   else if (day.wind >= 39 && (slot < 3 || weather.wind >= 20)) lines.push(mark('💨', say('WIND'), '🍃'));
-  const rain = left.find((h) => h.rain >= 50 || RAIN_CODES.includes(h.code));
+  // Kha nang mua cua Open-Meteo tinh ca tuyet
+  const rain = left.find((h) => (h.rain >= 50 && !isSnow(h.code)) || RAIN_CODES.includes(h.code));
   if (rain) {
     const heavy = left.some((h) => HEAVY_CODES.includes(h.code));
     lines.push(heavy ? mark('🌧️', say('HEAVY', rain), '☔') : mark('🌦️', say(parseInt(rain.time, 10) >= 18 ? 'RAIN_NIGHT' : 'RAIN', rain), '☂️'));
   }
+  const snow = left.find((h) => isSnow(h.code));
+  if (snow) lines.push(mark('🌨️', say('SNOW', snow), '🧤'));
   // So cao nhat, thap nhat la cua ca ngay: sang thi bao truoc, buoi khac phai con nong hay lanh that moi nhac
   const hot = day.max >= 35 || day.feelsMax >= 38;
   if (hot && (slot === 0 || weather.feels >= (slot === 3 ? 32 : 34))) lines.push(mark('🥵', say('HEAT'), '💧'));
@@ -63,7 +68,7 @@ export function advice(weather, today, hour) {
   const aqi = weather.air?.aqi ?? null;
   if ((aqi ?? 0) > 150) lines.push(mark('😷', say('DUST'), '🏡'));
 
-  const wet = left.some((h) => h.rain >= 30 || RAIN_CODES.includes(h.code) || h.code >= 95);
+  const wet = left.some((h) => h.rain >= 30 || RAIN_CODES.includes(h.code) || isSnow(h.code) || h.code >= 95);
   const pleasant = !wet && day.wind < 39 && day.max >= 18 && day.max <= 33;
   if (!lines.length && pleasant && (aqi ?? 0) <= 100) lines.push(nice(today, hour, day.code, day.max));
   if (aqi !== null && aqi <= 50 && pleasant && hour >= 5 && hour <= 20) lines.push(mark('🌿', say('WALK'), '🚶'));

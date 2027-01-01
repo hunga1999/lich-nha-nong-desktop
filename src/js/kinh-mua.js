@@ -73,8 +73,8 @@ export function painter(canvas) {
   const parallel = gl.getExtension('KHR_parallel_shader_compile'), programs = new Map();
   let program = null;
   /** Dich shader rieng cho mot hieu ung, chay ngam de trang khong dung lai cho. */
-  const compile = (kind, gale, pane) => {
-    const made = { id: gl.createProgram(), at: {}, ready: false }, head = `const float kind = ${kind}.0;\nconst bool GALE = ${gale};\nconst bool PANE = ${pane};\n`;
+  const compile = (kind, gale, pane, snow, frost) => {
+    const made = { id: gl.createProgram(), at: {}, ready: false }, head = `const float kind = ${kind}.0;\nconst bool GALE = ${gale};\nconst bool PANE = ${pane};\nconst bool SNOW = ${snow};\nconst bool FROST = ${frost};\n`;
     const shaders = [[gl.VERTEX_SHADER, 'void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4.0 - 1.0, 0.0, 1.0); }'], [gl.FRAGMENT_SHADER, `precision highp float;\n${head}${SHADER}`]].map(([type, code]) => {
       const shader = gl.createShader(type);
       gl.shaderSource(shader, `#version 300 es\n${code}`);
@@ -88,7 +88,7 @@ export function painter(canvas) {
   };
   /** true la dung duoc, false la con dang dich, null la may khong dich noi. */
   const use = (sky) => {
-    const parts = [Math.max(0, KIND.indexOf(sky.effect)), sky.gale > 0, sky.rain > 0 || sky.wet], key = parts.join();
+    const parts = [Math.max(0, KIND.indexOf(sky.effect)), sky.gale > 0, sky.rain > 0 || sky.wet || sky.damp > 0, sky.snow > 0, sky.frost > 0], key = parts.join();
     if (!programs.has(key)) programs.set(key, compile(...parts));
     const next = programs.get(key);
     if (!next.ready) {
@@ -134,21 +134,28 @@ export function painter(canvas) {
       size = `${w}x${h}`;
     }
     gl.viewport(0, 0, canvas.width, canvas.height);
-    const strike = sky.effect === 'storm' ? lightning(time) : null, moon = sky.moon;
+    const strike = sky.effect === 'storm' ? lightning(time) : null, { moon, sun, shade } = sky;
     set('size', w, h);
     set('density', canvas.width / w);
     set('screenHeight', canvas.height);
     set('time', time);
     set('rain', sky.rain);
     set('wet', sky.wet ? 1 : 0);
+    set('snow', sky.snow);
+    set('frost', sky.frost);
+    set('damp', sky.damp);
+    set('lean', 0); // may tinh khong co cam bien nghieng
     set('tilt', Math.min(1.5, Math.max(0.03, sky.wind / 60)));
     set('gale', sky.gale);
     set('full', full ? 1 : 0);
-    set('warm', sky.warm ? 1 : 0);
+    set('sunny', sun?.x ?? 0.88, sun?.y ?? 0, sun?.low ?? 0, sun?.cloud ?? 0);
+    set('disc', sun?.disc && full ? sun.risen : 0);
+    set('shade', shade?.x ?? 0, -(shade?.y ?? 0), shade?.r ?? 0, !shade ? 0 : shade.solar ? 1 : 2);
+    set('hidden', shade?.cover ?? 0);
     set('night', sky.night ? 1 : 0);
     set('tint', ...(TINTS[light] ?? [1, 1, 1, 1]));
     set('strike', strike?.flash ?? 0, strike?.bolt ?? 0, strike?.x ?? 0, strike?.seed ?? 0);
-    set('moon', moon?.phase ?? -1, moon?.path ?? 0, moon?.lit ?? 0);
+    set('moon', moon?.phase ?? -1, moon?.path ?? 0, (moon?.lit ?? 0) * (1 - 0.94 * (shade?.cover ?? 0)));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     return true;
   };

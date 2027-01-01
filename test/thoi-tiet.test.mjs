@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseWeather } from '../src/js/thoi-tiet.js';
-import { due } from '../src/js/thong-bao.js';
+import { due, morningNotes, reminderNotes } from '../src/js/thong-bao.js';
 import { advice } from '../src/js/loi-nhac.js';
 import { accented, joinPlace } from '../src/js/dia-danh.js';
 import * as L from '../src/js/lich.js';
@@ -50,10 +50,10 @@ test('thông báo gửi đúng giờ và không trùng', () => {
   const events = [{ name: 'Giỗ ông', day: 22, month: 11 }];
   assert.equal(due({ settings, events, weather: weather(at(6)), sent: {}, at: at(6) }).list.length, 0);
   const first = due({ settings, events, weather: weather(at(6, 31)), sent: {}, at: at(6, 31) });
-  assert.deepEqual(first.list.map((n) => n.title), ['Chào buổi sáng! Hôm nay 17° – 25°', 'Đừng quên nhé']);
+  assert.deepEqual(first.list.map((n) => n.title), ['Hôm nay 17° – 25°', ...first.list.slice(1, -2).map((n) => n.title), L.lunarText(at(6)), 'Hôm nay: Giỗ ông']);
   assert.equal(due({ settings, events, weather: weather(at(7)), sent: first.sent, at: at(7) }).list.length, 0);
   // Mo may muon: het gio ban tin nhung van nhac ngay am
-  assert.deepEqual(due({ settings, events, weather: weather(at(14)), sent: {}, at: at(14) }).list.map((n) => n.title), ['Đừng quên nhé']);
+  assert.deepEqual(due({ settings, events, weather: weather(at(14)), sent: {}, at: at(14) }).list.map((n) => n.title), ['Hôm nay: Giỗ ông']);
   // Mat mang van nhac duoc
   assert.equal(due({ settings, events, weather: null, sent: {}, at: at(8) }).list.length, 1);
 });
@@ -118,4 +118,35 @@ test('hình nền và tranh nào cũng có tệp và bộ màu', () => {
     assert.ok(existsSync(new URL(`../src/${source(key)}`, import.meta.url)), key);
     if (!key.startsWith('lich:')) assert.ok(MAU[key], key);
   }
+});
+
+test('thông báo tách từng tin ngắn, ít tin và không lặp ý', () => {
+  const w = { ...weather(at(7)), air: { aqi: 166, pm25: 61 } }, notes = morningNotes(w, at(7));
+  assert.match(notes[1].title, /^😷 Không khí xấu · AQI 166$/);
+  assert.equal(notes.filter((n) => n.title.startsWith('😷')).length, 1);
+  assert.ok(notes.length <= 5 && notes.every((n) => n.title && n.body && n.title.length < 70));
+  assert.equal(morningNotes(w, at(7), ['Hôm nay là rằm tháng 11 âm lịch']).some((n) => n.title === L.lunarText(at(7))), false);
+  assert.deepEqual(reminderNotes(['Hôm nay là rằm tháng 11 âm lịch', 'Còn 3 ngày nữa: Giỗ ông (22/11 âm lịch)']),
+    [{ title: 'Hôm nay là rằm', body: 'Tháng 11 âm lịch · đừng quên nhé' }, { title: 'Còn 3 ngày nữa: Giỗ ông', body: '22/11 âm lịch · đừng quên nhé' }]);
+  const many = reminderNotes(Array.from({ length: 14 }, (_, i) => `Hôm nay: Việc ${i} (1/1)`));
+  assert.deepEqual([many.length, many.at(-1).title], [10, 'Còn 5 ngày cần nhớ nữa']);
+});
+
+test('tuyết: nhắc riêng, không lẫn với mưa', () => {
+  const day = { date: '2027-01-01', min: -2, max: 3, code: 73, rain: 80, wind: 5, uv: 1, feelsMax: 1, hours: [{ time: '15:00', code: 73, rain: 80 }] };
+  const lines = advice({ air: null, temp: 1, feels: -2, wind: 5, days: [day] }, L.day(2027, 1, 1), 12);
+  assert.ok(lines.some((l) => l.startsWith('🌨️')) && !lines.some((l) => /^(🌧️|🌦️)/u.test(l)), lines.join());
+  const soon = { ...weather(at(5), 80), code: 3 };
+  soon.hours[2].code = 73;
+  assert.equal(due({ settings: { ...settings, morningNews: false, lunarReminder: false }, events: [], weather: soon, sent: {}, at: at(5) }).list[0].title, 'Trời sắp có tuyết');
+});
+
+test('ngày đêm theo giờ mọc lặn, trăng đọc từ dự báo, bản ghi cũ không có vẫn đọc được', () => {
+  const old = parseWeather(record(), START + 17.3 * HOUR), night = parseWeather(record(), START + 17.5 * HOUR);
+  assert.deepEqual([old.isDay, night.isDay, old.moons, old.offset], [true, false, [], 25200]);
+  const r = record();
+  Object.assign(r.data.daily, { moon_phase: Array(10).fill(0.5), moonrise: r.data.daily.time.map((d, i) => (i === 1 ? null : `${d}T18:00`)), moonset: r.data.daily.time.map((d) => `${d}T06:00`) });
+  const next = parseWeather(r, START + 30 * HOUR);
+  assert.equal(next.moons.length, 9);
+  assert.deepEqual(next.moons[0], { rise: null, set: '06:00', phase: 0.5 });
 });

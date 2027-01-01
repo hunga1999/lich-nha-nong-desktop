@@ -5,10 +5,17 @@ uniform float density;\n\
 uniform float time;\n\
 uniform float rain;\n\
 uniform float wet;\n\
+uniform float snow;\n\
+uniform float frost;\n\
+uniform float damp;\n\
+uniform float lean;\n\
 uniform float tilt;\n\
 uniform float gale;\n\
 uniform float full;\n\
-uniform float warm;\n\
+uniform vec4 sunny;\n\
+uniform float disc;\n\
+uniform vec4 shade;\n\
+uniform float hidden;\n\
 uniform float night;\n\
 uniform vec4 tint;\n\
 uniform vec4 strike;\n\
@@ -96,7 +103,9 @@ vec3 beads(vec2 u, float cell, float amount, float salt) {\n\
 vec4 runner(vec2 u, vec2 cell, float amount, float salt) {\n\
     float column = floor(u.x / cell.x);\n\
     float seed = hash(vec2(column, salt));\n\
-    float run = time * (0.09 + 0.17 * seed) + seed * 40.0;\n\
+    // Moi giot luc nhanh luc cham khac nhau nhung khong bao gio chay nguoc len\n\
+    float pace = time + 1.5 * sin(time * 0.37 + seed * 31.0) + 0.9 * sin(time * 0.83 + seed * 17.0);\n\
+    float run = pace * (0.09 + 0.17 * seed) * (rain > 0.0 ? 0.75 + 0.5 * rain : 0.45) + seed * 40.0;\n\
     float beat = 6.2832 * (2.0 + floor(seed * 2.0));\n\
     run += -sin(run * beat) / beat * 0.97 - sin(run * 6.2832) / 6.2832 * 0.5;\n\
     float y = u.y / cell.y - run;\n\
@@ -131,7 +140,7 @@ vec4 runner(vec2 u, vec2 cell, float amount, float salt) {\n\
 // Mua roi ben ngoai: vet dai do mat (va ong kinh) nhin hat roi nhanh\n\
 float streaks(vec2 u, float gap, float len, float speed, float amount, float salt) {\n\
     // Gio giat tung con lam man mua nga nghieng\n\
-    u.x += u.y * tilt * (1.0 + gale * (0.16 * sin(time * 0.9) + 0.09 * sin(time * 2.3 + 1.0)));\n\
+    u.x += u.y * tilt * (0.85 + 0.30 * noise(vec2(time * 0.6, salt)) + gale * (0.16 * sin(time * 0.9) + 0.09 * sin(time * 2.3 + 1.0)));\n\
     float column = floor(u.x / gap);\n\
     float seed = hash(vec2(column, salt));\n\
     float y = (u.y - time * speed * (0.85 + 0.3 * seed)) / (len * 5.0) + seed * 37.0;\n\
@@ -187,16 +196,18 @@ vec4 rainOut(vec2 u, float edge) {\n\
     vec4 o = vec4(0.0);\n\
     vec3 sky = haze(u);\n\
     // Mua xa thi mo nhu man suong, mua gan thi thua va ro\n\
-    float veil = rain * 0.26 * (0.65 + 0.7 * fbm(vec2(u.x / 150.0 + time * 0.12, u.y / 420.0 - time * 0.5)));\n\
+    float veil = (0.05 + rain * 0.27) * (0.65 + 0.7 * fbm(vec2(u.x / 150.0 + time * 0.12, u.y / 420.0 - time * 0.5)));\n\
     vec3 pale = mix(sky, mix(vec3(0.74, 0.80, 0.85), vec3(0.20, 0.25, 0.34), night), 0.55);\n\
     // Bao thi troi sam lai\n\
     o = over(o, sky * 0.42 + vec3(0.02, 0.03, 0.04), gale * 0.42 * edge);\n\
     o = over(o, pale, veil * edge);\n\
-    float far = streaks(u, 5.0, 15.0, 620.0, 0.30 + 0.45 * rain, 1.0);\n\
-    float mid = streaks(u, 11.0, 30.0, 880.0, 0.22 + 0.42 * rain, 2.0);\n\
-    float near = streaks(u, 27.0, 58.0, 1250.0, 0.10 + 0.36 * rain + 0.3 * gale, 3.0);\n\
+    // Mua phun chi co hat nho roi cham; mua cang to hat cang lon, dai va nhanh\n\
+    float fast = mix(0.55, 1.15, rain);\n\
+    float far = streaks(u, 5.0, 15.0 * mix(0.45, 1.2, rain), 620.0 * fast, 0.16 + 0.62 * rain, 1.0);\n\
+    float mid = streaks(u, 11.0, 30.0 * mix(0.6, 1.2, rain), 880.0 * fast, 0.90 * max(rain - 0.18, 0.0), 2.0);\n\
+    float near = streaks(u, 27.0, 58.0 * mix(0.7, 1.25, rain), 1250.0 * fast, 1.10 * max(rain - 0.45, 0.0) + 0.3 * gale, 3.0);\n\
     vec3 drops = mix(sky, vec3(0.90, 0.95, 1.0), mix(0.72, 0.48, night));\n\
-    o = over(o, drops, (far * 0.20 + mid * 0.30 + near * 0.36) * (0.55 + 0.45 * rain) * (1.0 + 0.9 * gale) * edge);\n\
+    o = over(o, drops, (far * 0.20 + mid * 0.30 + near * 0.36) * (0.60 + 0.65 * rain) * (1.0 + 0.9 * gale) * edge);\n\
     if (GALE) {\n\
         // Man nuoc trang bi gio quat ngang thanh tung dot\n\
         vec2 q = vec2(u.x + u.y * tilt * 0.7 + time * mix(260.0, 520.0, gale), u.y * 1.6);\n\
@@ -216,25 +227,85 @@ vec4 rainOut(vec2 u, float edge) {\n\
 }\n\
 \n\
 vec4 pane(vec4 o, vec2 u, float edge) {\n\
-    float power = max(rain, wet * 0.42);\n\
+    float power = max(max(rain, wet * 0.42), damp * 0.30);\n\
     float falling = step(0.01, rain);\n\
     // Gio manh day dong nuoc tren kinh xien theo\n\
-    vec2 g = u + vec2(u.y * gale * 0.42, 0.0);\n\
-    vec4 a = runner(g, vec2(46.0, 250.0), (0.22 + 0.58 * rain) * max(falling, 0.45), 11.0);\n\
-    vec4 b = runner(g + vec2(19.0, 0.0), vec2(33.0, 170.0), (0.14 + 0.52 * rain) * max(falling, 0.35), 23.0);\n\
+    vec2 g = u + vec2(u.y * (gale * 0.42 - lean * 0.5), 0.0);\n\
+    vec4 a = runner(g, vec2(46.0, 250.0), falling > 0.5 ? 0.02 + 0.84 * rain * rain : 0.10, 11.0);\n\
+    vec4 b = runner(g + vec2(19.0, 0.0), vec2(33.0, 170.0), falling > 0.5 ? 0.03 + 0.66 * rain * rain : 0.06, 23.0);\n\
     float clear = max(a.w, b.w);\n\
     // Hoi nuoc mong tren mat kinh, giot chay qua thi lau sach\n\
     float mist = falling * (0.22 + 0.24 * rain) * (0.75 + 0.5 * noise(u / 60.0));\n\
+    // Nom: hoi nuoc phu loang lo ca tam kinh, day hon o duoi thap\n\
+    if (damp > 0.0) mist = max(mist, damp * (0.30 + 0.55 * fbm(u / 110.0 + 3.0)) * mix(0.75, 1.0, u.y / size.y));\n\
     vec3 soft = haze(u);\n\
+    if (rain > 0.72) {\n\
+        // Mua rat to: nuoc trai thanh mang chay lien tuc, canh phia sau gon song\n\
+        float film = smoothstep(0.72, 1.0, rain);\n\
+        vec2 q = vec2(g.x / 34.0, g.y / 120.0 - time * 1.5);\n\
+        float wave = noise(q) * 0.65 + noise(q * 2.3 + 5.0) * 0.35 - 0.5;\n\
+        float side = noise(q + vec2(0.12, 0.0)) * 0.65 + noise(q * 2.3 + vec2(5.28, 5.0)) * 0.35 - 0.5;\n\
+        vec3 c = scene(u + vec2((side - wave) * 260.0, wave * 46.0)) + 0.9 * max(wave - side, 0.0);\n\
+        o = over(o, c, film * (0.34 + 1.3 * abs(wave)) * edge);\n\
+    }\n\
     o = over(o, soft * 0.94 + 0.05 * (1.0 - night), mist * (1.0 - clear) * edge);\n\
     // Mang nuoc con lai tren vet chay bat sang nhe\n\
     o = over(o, vec3(0.92, 0.96, 1.0), clear * clear * mix(0.13, 0.07, night) * edge);\n\
     vec3 drop = keep(a.xyz, b.xyz);\n\
     float free = 1.0 - smoothstep(0.02, 0.3, clear);\n\
-    drop = keep(drop, beads(u, 27.0, 0.16 + 0.44 * power, 31.0) * vec3(1.0, 1.0, free));\n\
-    drop = keep(drop, beads(u + 7.0, 13.0, 0.14 + 0.40 * power, 47.0) * vec3(1.0, 1.0, free));\n\
-    drop = keep(drop, beads(u + 3.0, 6.5, 0.10 + 0.40 * power, 59.0) * vec3(1.0, 1.0, free * 0.8));\n\
+    drop = keep(drop, beads(u, 27.0, 0.74 * max(power - 0.12, 0.0), 31.0) * vec3(1.0, 1.0, free));\n\
+    drop = keep(drop, beads(u + 7.0, 13.0, 0.06 + 0.52 * power, 47.0) * vec3(1.0, 1.0, free));\n\
+    drop = keep(drop, beads(u + 3.0, 6.5, 0.20 + 0.30 * power + 0.35 * damp, 59.0) * vec3(1.0, 1.0, free * 0.8));\n\
     if (drop.z > 0.01) o = over(o, glassDrop(u, drop, strike.x), drop.z * edge * 0.94);\n\
+    return o;\n\
+}\n\
+\n\
+// Troi lanh: suong gia ket tinh tu mep kinh vao, canh nhanh nhu duong xi\n\
+vec4 rime(vec4 o, vec2 u, float edge) {\n\
+    vec2 near = min(u, size - u);\n\
+    float e = min(near.x, near.y * 1.6);\n\
+    float reach = min(mix(5.0, 40.0, frost), min(size.x, size.y) * 0.12);\n\
+    // Giua man hinh khong bao gio co suong, khoi tinh cho nhe may\n\
+    if (e > reach * 1.8) return o;\n\
+    float grow = 1.0 - smoothstep(0.0, reach, e + (fbm(u / 38.0) - 0.5) * reach * 1.5);\n\
+    grow *= edge;\n\
+    if (grow <= 0.0) return o;\n\
+    vec2 bend = vec2(noise(u / 17.0), noise(u / 17.0 + 9.0)) * 9.0;\n\
+    vec2 q = u + bend;\n\
+    float needles = 0.0;\n\
+    for (int i = 0; i < 3; i++) {\n\
+        float turn = 0.35 + float(i) * 1.0472;\n\
+        vec2 r = vec2(q.x * cos(turn) + q.y * sin(turn), q.y * cos(turn) - q.x * sin(turn));\n\
+        needles = max(needles, (1.0 - smoothstep(0.03, 0.16, abs(noise(vec2(r.x / 26.0, r.y / 3.4) + float(i) * 13.0) - 0.5))));\n\
+    }\n\
+    float spark = step(0.985, hash(floor(u / 1.6))) * (0.5 + 0.5 * sin(time * 1.7 + hash(floor(u / 1.6) + 4.0) * 40.0));\n\
+    vec3 c = mix(vec3(0.90, 0.95, 1.0), vec3(0.55, 0.64, 0.80), night);\n\
+    o = over(o, mix(haze(u), c, 0.45), grow * 0.40 * frost);\n\
+    return over(o, c, grow * (0.12 + 0.55 * needles + spark) * mix(0.35, 0.70, frost));\n\
+}\n\
+\n\
+// Bong tuyet dap vao kinh: con nguyen canh mot luc roi tan thanh giot nuoc\n\
+vec4 landed(vec4 o, vec2 u, float edge) {\n\
+    float cell = mix(92.0, 58.0, snow);\n\
+    vec2 id = floor(u / cell);\n\
+    float age = time * (0.05 + 0.04 * hash(id + 3.0)) + hash(id + 7.0);\n\
+    float life = fract(age);\n\
+    vec2 key = id + floor(age) * 5.3;\n\
+    if (hash(key + 2.0) > mix(0.22, 0.72, snow)) return o;\n\
+    vec2 d = (u / cell - id - 0.5 - (hash2(key) - 0.5) * 0.6) * cell;\n\
+    float big = hash(key + 8.0);\n\
+    float r = mix(4.0, 9.0, big);\n\
+    float l = length(d);\n\
+    float turn = abs(mod(atan(d.y, d.x) + big * 6.3, 1.0472) - 0.5236);\n\
+    vec2 arm = vec2(l * cos(turn), l * sin(turn));\n\
+    float star = (1.0 - smoothstep(0.35, 0.95, arm.y)) * (1.0 - smoothstep(r - 0.8, r, arm.x));\n\
+    // Hai cap nhanh con tren moi canh\n\
+    float twig = abs(arm.y - abs(fract(arm.x / (r * 0.42)) - 0.15) * 2.2);\n\
+    star = max(star, (1.0 - smoothstep(0.3, 0.9, twig)) * step(r * 0.35, arm.x) * (1.0 - smoothstep(r * 0.80, r * 0.95, arm.x)) * 0.8);\n\
+    float whole = smoothstep(0.0, 0.04, life) * (1.0 - smoothstep(0.30, 0.55, life));\n\
+    o = over(o, mix(vec3(1.0), vec3(0.75, 0.82, 0.95), night), star * whole * 0.92 * edge);\n\
+    vec3 drop = bead(d, r * 0.5 * smoothstep(0.34, 0.60, life) * (1.0 - smoothstep(0.94, 1.0, life)), big);\n\
+    if (drop.z > 0.01) o = over(o, glassDrop(u, drop, 0.0), drop.z * 0.9 * edge);\n\
     return o;\n\
 }\n\
 \n\
@@ -265,21 +336,23 @@ vec4 leaves(vec4 o, vec2 u, float edge) {\n\
     return o;\n\
 }\n\
 \n\
-vec4 snow(vec2 u, float edge) {\n\
+vec4 snowfall(vec2 u, float edge) {\n\
     vec4 o = vec4(0.0);\n\
-    o = over(o, mix(vec3(0.88, 0.91, 0.95), vec3(0.30, 0.35, 0.46), night), 0.14 * edge);\n\
+    o = over(o, mix(vec3(0.88, 0.91, 0.95), vec3(0.30, 0.35, 0.46), night), mix(0.03, 0.34, snow) * (0.7 + 0.6 * noise(u / 110.0 + vec2(time * 0.08, -time * 0.12))) * edge);\n\
     for (int i = 0; i < 7; i++) {\n\
         float k = float(i) / 6.0;\n\
         float cell = mix(15.0, 120.0, k * k);\n\
         // Bong gan roi nhanh va dat gio nhieu hon bong xa\n\
         vec2 p = u;\n\
         p.x += time * min(tilt, 0.9) * mix(40.0, 170.0, k) + sin(time * 0.35 + k * 9.0) * mix(4.0, 16.0, k);\n\
-        p.y -= time * mix(17.0, 78.0, k);\n\
+        // Xoay gio lam tung dam bong dat qua dat lai khong deu\n\
+        p.x += (noise(vec2(u.y / 130.0 + time * 0.22, k * 7.0 + time * 0.13)) - 0.5) * mix(14.0, 60.0, k) * (0.6 + 0.8 * snow);\n\
+        p.y -= time * mix(17.0, 78.0, k) * mix(0.8, 1.25, snow);\n\
         vec2 id = floor(p / cell);\n\
         vec2 key = id + float(i) * 19.0;\n\
-        if (hash(key + 8.0) > 0.62) continue;\n\
+        if (hash(key + 8.0) > mix(0.13, 0.86, snow)) continue;\n\
         float big = hash(key + 5.0);\n\
-        float r = mix(0.8, 6.5, k * k) * (0.7 + 0.6 * big);\n\
+        float r = mix(0.8, 6.5, k * k) * (0.7 + 0.6 * big) * mix(0.75, 1.20, snow);\n\
         vec2 center = 0.5 + (hash2(key) - 0.5) * 0.45;\n\
         center.x += 0.16 * sin(time * (0.7 + big) + big * 6.3);\n\
         vec2 d = (p / cell - id - center) * cell;\n\
@@ -321,20 +394,54 @@ vec4 clouds(vec2 u, float edge) {\n\
 }\n\
 \n\
 vec4 sun(vec2 u, float edge) {\n\
-    vec2 d = u - vec2(size.x * 0.88, 0.0);\n\
-    float r = length(d);\n\
-    float reach = min(size.x * 0.95, 640.0);\n\
-    vec3 c = mix(vec3(1.0, 0.953, 0.769), vec3(1.0, 0.76, 0.478), warm);\n\
-    float x = clamp(r / reach, 0.0, 1.0);\n\
-    float halo = x < 0.4 ? mix(0.55, 0.18, x / 0.4) : mix(0.18, 0.0, (x - 0.4) / 0.6);\n\
-    halo *= 0.90 + 0.10 * sin(time * 0.7);\n\
-    // Tia nang xuyen qua may: dai ngan, dam nhat khac nhau va doi rat cham\n\
-    float turn = atan(max(d.y, 0.0), d.x);\n\
-    float ray = noise(vec2(turn * 7.0 + time * 0.05, 1.0)) * noise(vec2(turn * 17.0 - time * 0.07, 5.0));\n\
-    float far = min(size.y * 0.8, reach * 1.5);\n\
-    float beam = smoothstep(0.18, 0.62, ray) * (1.0 - smoothstep(0.1, 1.0, r / far)) * smoothstep(8.0, 70.0, r);\n\
-    vec4 o = over(vec4(0.0), c, halo + beam * 0.26);\n\
-    // Bui li ti lo lung bat nang\n\
+    vec2 d = u - sunny.xy * size;\n\
+    float r = max(length(d), 0.001);\n\
+    float low = sunny.z;\n\
+    float cloud = sunny.w;\n\
+    // Cang thap anh sang xanh cang bi khong khi tan mat, con lai vang cam\n\
+    vec3 c = mix(vec3(1.0, 0.975, 0.90), vec3(1.0, 0.64, 0.32), low);\n\
+    // May troi ngang thi nang tu tu diu xuong roi sang lai; troi quang thi sang deu\n\
+    float open = 1.0 - cloud * 0.62 * smoothstep(0.35, 0.75, noise(vec2(time * 0.07, 2.0)));\n\
+    // Quang sang do hoi am va bui: ruc sat mat troi, giam rat nhanh roi loang rong ra ca vom troi\n\
+    float halo = 0.50 * exp(-r / 24.0) + 0.27 * exp(-r / 90.0) + mix(0.26, 0.17, low) * exp(-r / 340.0);\n\
+    halo += low * 0.20 * exp(-abs(d.y) / 120.0) * exp(-abs(d.x) / 420.0);\n\
+    float eaten = abs(shade.w - 1.0) < 0.5 ? hidden : 0.0;\n\
+    open *= 1.0 - 0.94 * eaten;\n\
+    // Nhat thuc che gan het thi troi toi sam lai nhu chap toi\n\
+    vec4 o = over(vec4(0.0), vec3(0.015, 0.03, 0.09), 0.80 * eaten * eaten * eaten);\n\
+    o = over(o, c, halo * open);\n\
+    vec2 way = d / r;\n\
+    if (cloud > 0.0) {\n\
+        // Chum tia chi co khi nang lot qua ke may, xoe ra tu mat troi va troi cham theo may\n\
+        float ray = noise(way * 5.0 + vec2(time * 0.03, 1.0)) * 0.62 + noise(way * 12.0 - vec2(time * 0.04, 7.0)) * 0.38;\n\
+        float beam = smoothstep(0.50, 0.78, ray) * smoothstep(26.0, 130.0, r) * exp(-r / 300.0);\n\
+        o = over(o, c, beam * 0.30 * cloud * open);\n\
+    }\n\
+    if (disc > 0.0 && shade.w > 0.5) {\n\
+        // Nhin nhu qua kinh loc: thay ro vien mat troi va vet khuyet do mat trang che\n\
+        float R = 22.0;\n\
+        vec2 q = d / R;\n\
+        float l = length(q);\n\
+        float m = length(q - shade.xy);\n\
+        float away = smoothstep(-0.03, 0.03, m - shade.z);\n\
+        float whole = smoothstep(0.985, 1.0, eaten) * step(1.0, shade.z);\n\
+        // Che kin thi hien vanh nhat hoa trang ngoc voi cac dai sang toe ra\n\
+        vec2 dir = q / max(l, 0.001);\n\
+        float plume = 0.55 + 0.9 * noise(dir * 3.0 + 5.0) * noise(dir * 7.0 + vec2(time * 0.02, 1.0)) + 0.25 * abs(dir.x);\n\
+        float corona = exp(-max(l - 1.0, 0.0) * (2.1 / plume)) * away;\n\
+        o = over(o, vec3(0.93, 0.96, 1.0), (0.85 * corona + 0.25 * exp(-l * 0.55)) * whole * disc);\n\
+        o = over(o, vec3(0.01, 0.015, 0.04), (1.0 - away) * 0.92 * whole * disc);\n\
+        o = over(o, mix(vec3(1.0, 0.93, 0.70), vec3(1.0, 0.72, 0.38), low), (1.0 - smoothstep(0.96, 1.04, l)) * away * disc);\n\
+    } else if (disc > 0.0) {\n\
+        // Nguon sang qua manh nen mat thay quang chay trang, khong thay ro vien; luc thap moi hien tron dia\n\
+        float R = mix(13.0, 17.0, low);\n\
+        vec3 core = mix(vec3(1.0), vec3(1.0, 0.86, 0.62), low);\n\
+        float turn = atan(d.y, d.x);\n\
+        float spike = pow(abs(cos(turn * 3.0 + 0.3)), 46.0) * exp(-r / 34.0) * (1.0 - 0.75 * low);\n\
+        o = over(o, core, spike * 0.50 * open * disc);\n\
+        o = over(o, core, (1.0 - smoothstep(R - mix(7.0, 1.2, low), R + mix(6.0, 1.0, low), r)) * mix(1.0, 0.86, low) * mix(1.0, open, 0.5) * disc);\n\
+    }\n\
+    // Bui chi loe len khi gan huong nang\n\
     for (int i = 0; i < 2; i++) {\n\
         float k = float(i);\n\
         float cell = 74.0 + 50.0 * k;\n\
@@ -342,8 +449,8 @@ vec4 sun(vec2 u, float edge) {\n\
         vec2 id = floor(p / cell);\n\
         vec2 at = (p / cell - id - 0.5 - (hash2(id + k * 31.0) - 0.5) * 0.7) * cell;\n\
         float blink = 0.5 + 0.5 * sin(time * 0.9 + hash(id) * 40.0);\n\
-        float s = 0.8 + 1.4 * hash(id + 3.0);\n\
-        o = over(o, vec3(1.0, 0.97, 0.86), (1.0 - smoothstep(s * 0.3, s * 1.5, length(at))) * blink * 0.55 * (1.0 - smoothstep(0.2, 0.9, r / far)));\n\
+        float s = 0.7 + 1.0 * hash(id + 3.0);\n\
+        o = over(o, c, (1.0 - smoothstep(s * 0.3, s * 1.5, length(at))) * blink * 0.42 * exp(-r / 210.0) * open);\n\
     }\n\
     return o * edge;\n\
 }\n\
@@ -388,7 +495,7 @@ vec4 stars(vec2 u, float edge) {\n\
     // Sao chi hien o cho troi toi, khong nam de len nui, nha, may sang trong tranh\n\
     float seen = dot(haze(u), vec3(0.30, 0.59, 0.11));\n\
     float dark = 1.0 - smoothstep(0.26, 0.50, seen);\n\
-    float dim = moon.x < 0.0 ? 1.0 : 1.0 - 0.45 * moon.z;\n\
+    float dim = moon.x < 0.0 ? 1.0 : 0.70 - 0.54 * moon.z;\n\
     float band = (u.x - size.x * 0.25) * 0.55 + (u.y - size.y * 0.16) * 0.83;\n\
     float milk = exp(-band * band / 5200.0) * smoothstep(0.34, 0.78, fbm(u / 58.0)) * (1.0 - 0.6 * smoothstep(0.5, 0.7, fbm(u / 30.0 + 40.0)));\n\
     o = over(o, vec3(0.70, 0.76, 0.95), milk * 0.20 * high * dark * dim * edge);\n\
@@ -423,22 +530,32 @@ vec4 stars(vec2 u, float edge) {\n\
         o = over(o, vec3(0.94, 0.97, 1.0), tail * sin(age / 0.9 * 3.1416) * dark * edge);\n\
     }\n\
     if (moon.x >= 0.0 && full > 0.5) {\n\
-        vec2 at = vec2(size.x * (0.64 + 0.27 * moon.y), size.y * (0.155 - 0.085 * sin(moon.y * 3.1416)));\n\
-        float R = 19.0;\n\
+        float rise = edge * clamp(min(moon.y, 1.0 - moon.y) / 0.02, 0.0, 1.0);\n\
+        vec2 at = vec2(size.x * (0.10 + 0.80 * moon.y), size.y * (0.165 - 0.085 * sin(moon.y * 3.1416)));\n\
+        float R = 29.0;\n\
         vec2 d = (u - at) / R;\n\
         float l = length(d);\n\
         vec3 glow = vec3(0.86, 0.90, 1.0);\n\
-        o = over(o, glow, moon.z * (0.30 * exp(-max(l - 1.0, 0.0) * 1.1) + 0.13 * exp(-max(l - 1.0, 0.0) * 0.28)) * step(1.0, l) * edge);\n\
+        o = over(o, glow, moon.z * (0.46 * exp(-max(l - 1.0, 0.0) * 1.1) + 0.20 * exp(-max(l - 1.0, 0.0) * 0.28)) * rise);\n\
+        // Ram thi sang ca vung troi, trang khuyet thi gan nhu khong\n\
+        o = over(o, glow, moon.z * moon.z * 0.24 * exp(-l * 0.16) * rise);\n\
         if (l < 1.05) {\n\
             vec2 q = vec2(d.x * 0.94 + d.y * 0.34, d.y * 0.94 - d.x * 0.34);\n\
             float z = sqrt(max(1.0 - l * l, 0.0));\n\
             float turn = moon.x * 6.2832;\n\
             float light = smoothstep(-0.03, 0.16, q.x * sin(turn) - z * cos(turn));\n\
             float sea = smoothstep(0.42, 0.66, fbm(q * 1.7 + 8.0));\n\
-            vec3 c = vec3(0.97, 0.95, 0.90) * (0.80 + 0.28 * fbm(q * 7.0)) * (1.0 - 0.30 * sea) * (0.72 + 0.28 * z);\n\
+            vec3 c = min(vec3(1.10, 1.08, 1.02) * (0.88 + 0.22 * fbm(q * 7.0)) * (1.0 - 0.20 * sea) * (0.86 + 0.14 * z), vec3(1.0));\n\
+            if (shade.w > 1.5) {\n\
+                // Bong trai dat an dan vao; anh sang be cong qua khi quyen nhuom phan do thanh mau dong\n\
+                float deep = length(d - shade.xy) / shade.z;\n\
+                float inside = 1.0 - smoothstep(0.93, 1.03, deep);\n\
+                vec3 copper = mix(vec3(0.50, 0.17, 0.08), vec3(0.86, 0.42, 0.22), smoothstep(0.0, 1.0, deep));\n\
+                c = mix(c, c * copper, inside);\n\
+            }\n\
             float disc = 1.0 - smoothstep(0.97, 1.03, l);\n\
-            // Phan toi van hoi thay nho anh sang tu trai dat hat len\n\
-            o = over(o, c * mix(0.16, 1.0, light), disc * mix(0.55, 1.0, light) * edge);\n\
+            // Chi ve phan duoc chieu sang; phan toi trong suot, thay troi phia sau nhu nhin that\n\
+            o = over(o, c, disc * light * rise);\n\
         }\n\
     }\n\
     return o;\n\
@@ -455,11 +572,13 @@ void main() {\n\
     else if (kind < 2.5) o = stars(u, edge);\n\
     else if (kind < 4.5) o = rainOut(u, edge);\n\
     else if (kind < 5.5) o = fog(u, edge);\n\
-    else if (kind < 6.5) o = snow(u, edge);\n\
+    else if (kind < 6.5) o = snowfall(u, edge);\n\
     else if (kind < 7.5) o = clouds(u, edge);\n\
     else o = rainbow(u, edge);\n\
     if (GALE) o = leaves(o, u, edge);\n\
     if (PANE) o = pane(o, u, edge);\n\
+    if (SNOW) o = landed(o, u, edge);\n\
+    if (FROST) o = rime(o, u, edge);\n\
     o = clamp(o, 0.0, 1.0);\n\
     result = vec4(min(o.rgb, vec3(o.a)), o.a);\n\
 }\n\

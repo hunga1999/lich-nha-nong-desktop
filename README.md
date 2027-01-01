@@ -7,10 +7,10 @@ Lịch âm dương, lịch bloc và thời tiết cho Windows, macOS, Linux, là
 ## Có gì
 
 - **6 widget**: Thời tiết, Lịch âm dương, Lịch bloc (xé từng tờ), Lịch bloc nhỏ, Tờ lịch đỏ, Lịch ảnh nhỏ. Kéo để đổi chỗ, kéo mép để đổi cỡ, chuột phải để gỡ hoặc cho nổi lên trên.
-- **Lịch**: âm lịch, tiết khí, ngày lễ, giờ hoàng đạo, ngày cần nhớ (giỗ, sinh nhật, hẹn) theo lịch âm hoặc dương.
-- **Thời tiết**: hiện tại, 24 giờ, 7 ngày, chất lượng không khí, lời nhắc đổi theo thời tiết và theo buổi. Mất mạng vẫn xem được dự báo đã tải.
-- **Thông báo**: sắp mưa, bản tin sáng, mùng 1, rằm và ngày cần nhớ.
-- **Tùy chỉnh như bản điện thoại**: sáu kiểu giao diện (Giấy dó, Toàn cảnh, Sơn mài, Bình thường, Kính trong, Kính mờ), hiệu ứng trời như thật ở tab thời tiết và widget (mưa đọng và chảy trên kính, sét, bão, tuyết, sương, sao, trăng, cầu vồng khi vừa tạnh mưa), 51 hình nền, kho 348 tranh (vẽ và dựng 3D), ảnh của bạn, đổi ảnh mỗi ngày, màu chữ, hiệu ứng chữ, màu lịch, cỡ chữ.
+- **Lịch**: âm lịch, tiết khí, ngày lễ, giờ hoàng đạo, ngày cần nhớ (giỗ, sinh nhật, hẹn) theo lịch âm hoặc dương, nhật thực, nguyệt thực nhìn thấy ở nơi bạn xem và mưa sao băng.
+- **Thời tiết**: hiện tại, 24 giờ kèm biểu đồ, 7 ngày, chất lượng không khí, lời nhắc đổi theo thời tiết và theo buổi. Mất mạng vẫn xem được dự báo đã tải.
+- **Thông báo**: sắp mưa, sắp có tuyết, bản tin sáng, mùng 1, rằm, ngày cần nhớ, nhật thực, nguyệt thực và sao băng; mỗi ý một tin ngắn.
+- **Tùy chỉnh như bản điện thoại**: sáu kiểu giao diện (Giấy dó, Toàn cảnh, Sơn mài, Bình thường, Kính trong, Kính mờ), hiệu ứng trời như thật ở cả ba tab và widget (mưa đọng và nhỏ giọt trên khung kính, sét, bão, tuyết phủ, sương giá, nồm, cầu vồng khi vừa tạnh mưa; mặt trời và trăng chạy theo giờ, trăng đúng pha), hình nền tự đổi cảnh ngày đêm, 51 hình nền, kho 348 tranh (vẽ và dựng 3D), ảnh của bạn, đổi ảnh mỗi ngày, màu chữ, hiệu ứng chữ, màu lịch, cỡ chữ.
 
 Dữ liệu cài đặt và ngày cần nhớ chỉ nằm trên máy. App chỉ gọi open-meteo.com để lấy thời tiết và tìm địa điểm.
 
@@ -39,7 +39,7 @@ npm run build       # tạo bộ cài cho hệ điều hành đang dùng
 
 - `src/`: giao diện, HTML/CSS/JS thuần, không cần đóng gói. `app.js` là cửa sổ chính, `widget.js` là cả sáu widget; các tệp còn lại dùng chung.
 - `src-tauri/`: phần nền bằng Rust: khay hệ thống, cửa sổ widget, lưu dữ liệu, thông báo, khởi động cùng máy.
-- `src/js/du-lieu.js` do `npm run du-lieu` tạo ra từ mã nguồn bản Android đặt ở thư mục `../untitled`.
+- `src/js/du-lieu.js`, `den-tranh.js` và `troi-shader.js` do `npm run du-lieu` tạo ra từ mã nguồn bản Android đặt ở thư mục `../untitled`.
 
 Bản cho cả ba hệ điều hành được build bằng GitHub Actions (tab Actions → Build → Run workflow).
 

@@ -13,7 +13,7 @@ node --test --test-name-pattern "tiết khí"      # chạy một test
 cargo test --manifest-path src-tauri/Cargo.toml
 npm run dev                                     # chạy app
 npm run build                                   # tạo bộ cài cho hệ điều hành đang dùng
-npm run du-lieu                                 # sinh lại src/js/du-lieu.js từ mã nguồn Android
+npm run du-lieu                                 # sinh lại du-lieu.js, den-tranh.js, troi-shader.js từ mã nguồn Android
 ```
 
 Giao diện cũng chạy được trong trình duyệt thường, từ bất kỳ máy chủ tệp tĩnh nào có gốc là `src/`: `index.html#weather`, `widget.html#bloc`. Khi đó dữ liệu nằm trong `localStorage` thay vì Rust.
@@ -24,7 +24,7 @@ Giao diện cũng chạy được trong trình duyệt thường, từ bất k�
 
 - Ghi chú trong code viết tiếng Việt không dấu; chữ hiện cho người dùng viết tiếng Việt có dấu.
 - Không đóng gói và không có thư viện npm lúc chạy: `src/` được dùng nguyên như vậy, gọi Tauri qua `window.__TAURI__`.
-- Không sửa tay `src/js/du-lieu.js`.
+- Không sửa tay `src/js/du-lieu.js`, `den-tranh.js`, `troi-shader.js`.
 - Phiên bản ghi ở hai chỗ, phải khớp nhau: `src-tauri/Cargo.toml` và `src-tauri/tauri.conf.json`.
 
 ## Kiến trúc
@@ -35,4 +35,8 @@ Giao diện cũng chạy được trong trình duyệt thường, từ bất k�
 - **Widget** (`src-tauri/src/widget.rs`): mỗi widget là một cửa sổ trong suốt không viền, nhãn `w-<loại>-<số>`; `src/js/widget.js` vẽ cả sáu loại. Trên Windows, cửa sổ nhận Progman làm chủ để bấm Win+D vẫn còn. Có vòng lặp dựng lại cửa sổ widget nào bị mất, nên muốn gỡ thì phải bỏ nó khỏi danh sách trước.
 - Chỉ tạo cửa sổ từ lệnh async hoặc luồng khác: tạo ngay trên luồng chính thì Windows bị treo.
 - **Hình thức**: `src/js/hinh-nen.js` chọn hình nền (`chosen` áp dụng ngày lễ, `effective` xử lý thêm ảnh ngẫu nhiên), rồi suy ra màu chữ và nền widget.
+- **Hiệu ứng trời**: `troi.js` tính (theo `Sky.kt`), `hieu-ung.js` chạy ở tab đang mở, `kinh-mua.js` vẽ bằng WebGL2 với shader của Android; máy không có GPU thì `hieu-ung.js` vẽ nét đơn giản. Sửa hiệu ứng phải xem cả hai đường. Mỗi loại trời dịch một shader riêng, lần đầu mất vài giây nên chụp thử phải chờ.
+- **Nước, tuyết trên khung**: `vat-ly.js` tính (theo `RimPhysics.kt`), `khung-kinh.js` vẽ (theo `RimView.kt`), chỉ cho ba kiểu không có `skin`.
+- `nhat-thuc.js` (theo `Eclipse.kt`, `SkyEvents.kt`) tính nhật thực, nguyệt thực, sao băng; `doi-sang.js` (theo `Relight.kt`) đổi tranh ngày thành đêm và ngược lại, trả về ảnh `blob:`; `bieu-do.js` vẽ biểu đồ 24 giờ.
+- Bản web (`../lich-nha-nong-web`) chép nguyên các tệp trên bằng `tools/sinh-du-lieu.mjs` của nó: sửa ở đây rồi chạy lại script bên đó.
 - Không dùng `image.decode()` mà thiếu giới hạn thời gian: cửa sổ bị che thì nó không bao giờ xong.

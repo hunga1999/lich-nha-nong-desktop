@@ -1,27 +1,65 @@
-// Nang, mua, dong, tuyet, sao, suong chay tren tranh cua tab thoi tiet, theo ArtView.kt cua ban Android.
+// Nang, mua, dong, tuyet, sao, suong chay o ca ba tab, theo ArtView.kt cua ban Android.
 // Co GPU thi ve bang kinh-mua.js; khong co, hoac GPU khong kip, thi dung cac net don gian trong draw().
 // Vi tri moi hat tinh thang tu thoi gian nen khong phai luu trang thai. Ban web chep nguyen tep nay, dung sua ben do.
 
 import { painter } from './kinh-mua.js';
 import { isEmpty, moment, noise } from './troi.js';
+import { Rim, rimBusy } from './khung-kinh.js';
 
 const part = (value) => value - Math.floor(value);
 /** Mo dan o mep tren va duoi de hat khong hien ra hay bien mat dot ngot. */
 const fade = (y) => Math.max(0, Math.min(1, y * 7, (1 - y) * 7));
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
-/** Ve mot khung hinh len vung [w] x [h] tai giay thu [time]; [warm] la nang cam. */
-export function draw(g, effect, heavy, w, h, time, warm = false) {
+/** Trang cho may khong chay duoc shader: chi phan sang theo pha, phan nam trong bong trai dat thanh mau dong. */
+function drawMoon(g, moon, shade, w, h) {
+  const r = 24, x = w * moon.x, y = h * moon.y, bulge = Math.cos(moon.phase * 2 * Math.PI) * r, right = moon.phase < 0.5;
+  g.fillStyle = `rgba(220,230,255,${(0.24 * moon.lit).toFixed(3)})`;
+  g.beginPath();
+  g.arc(x, y, r * 1.6, 0, 7);
+  g.fill();
+  // Nua dia sang, khep lai bang nua elip o duong ranh sang toi
+  g.save();
+  g.beginPath();
+  g.arc(x, y, r, -Math.PI / 2, Math.PI / 2, !right);
+  g.ellipse(x, y, Math.abs(bulge), r, 0, Math.PI / 2, -Math.PI / 2, right === bulge > 0);
+  g.fillStyle = '#f5f0e0';
+  g.fill();
+  if (shade) {
+    g.clip();
+    g.fillStyle = '#a04a2af0';
+    g.beginPath();
+    g.arc(x + shade.x * r, y - shade.y * r, shade.r * r, 0, 7);
+    g.fill();
+  }
+  g.restore();
+}
+
+/** Ve mot khung hinh don gian cua [sky] len vung [w] x [h] tai giay thu [time]; [full] la kin man hinh (co dia mat troi, mat trang). */
+export function draw(g, sky, w, h, time, full = true) {
+  const { effect, sun, moon, shade } = sky, rain = sky.rain ?? 0, fall = sky.snow ?? 0;
   g.clearRect(0, 0, w, h);
   // Cua so rong thi them hat cho khoi thua
   const wide = clamp(w / 420, 1, 3);
   if (effect === 'sun') {
-    // Quang nang o goc tren phai, sang len roi diu xuong cham rai
-    const x = w * 0.88, radius = Math.min(w * 0.95, 640), color = warm ? '255,194,122' : '255,243,196', power = (205 + 50 * Math.sin(time * 0.7)) / 255;
-    const glow = g.createRadialGradient(x, 0, 0, x, 0, radius);
+    const low = sun?.low ?? 0, cover = shade?.cover ?? 0, x = w * (sun?.x ?? 0.88), y = h * (sun?.y ?? 0), radius = Math.min(w * 0.95, 640);
+    if (cover) { g.fillStyle = `rgba(4,8,22,${(0.75 * cover ** 3).toFixed(3)})`; g.fillRect(0, 0, w, h); }
+    // Chi khi co may troi ngang thi nang moi luc dam luc nhat
+    const color = `255,${Math.round(248 - 85 * low)},${Math.round(230 - 148 * low)}`, power = (225 - 90 * (sun?.cloud ?? 0) * (0.5 + 0.5 * Math.sin(time * 0.25))) / 255 * (1 - 0.9 * cover);
+    const glow = g.createRadialGradient(x, y, 0, x, y, radius);
     [[0, 0.55], [0.4, 0.18], [1, 0]].forEach(([at, a]) => glow.addColorStop(at, `rgba(${color},${(a * power).toFixed(3)})`));
     g.fillStyle = glow;
     g.fillRect(0, 0, w, h);
+    if (sun?.disc && full) {
+      const r = shade ? 22 : 15;
+      g.save();
+      if (shade) { g.beginPath(); g.rect(0, -60, w, h + 60); g.arc(x + shade.x * r, y - shade.y * r, shade.r * r, 0, 7); g.clip('evenodd'); }
+      g.fillStyle = `rgb(255,${Math.round(255 - 36 * low)},${Math.round(255 - 97 * low)})`;
+      g.beginPath();
+      g.arc(x, y, r, 0, 7);
+      g.fill();
+      g.restore();
+    }
   } else if (effect === 'rainbow') {
     // Khung det thi tam vong nam duoi chan khung, khong thi ra ca vong tron
     const tall = h > w, x = w * (tall ? 0.3 : 0.42), y = h * (tall ? 0.62 : 1.18), radius = tall ? Math.min(w, h * 0.56) : Math.min(w * 0.66, h), bow = g.createRadialGradient(x, y, radius * 0.9, x, y, radius);
@@ -29,7 +67,7 @@ export function draw(g, effect, heavy, w, h, time, warm = false) {
     g.fillStyle = bow;
     g.fillRect(0, 0, w, h);
   } else if (effect === 'stars') {
-    for (let i = 0; i < 38 * wide; i++) {
+    for (let i = 0; i < (38 - 26 * (moon?.lit ?? 0)) * wide; i++) {
       const twinkle = 0.55 + 0.45 * Math.sin(time * (0.6 + noise(i, 3)) + i);
       g.fillStyle = `rgba(255,248,220,${(0.745 * twinkle).toFixed(3)})`;
       g.beginPath();
@@ -37,11 +75,11 @@ export function draw(g, effect, heavy, w, h, time, warm = false) {
       g.fill();
     }
   } else if (effect === 'rain' || effect === 'storm') {
-    const count = (heavy ? 120 : 60) * clamp(h / 400, 0.5, 2) * wide;
+    const count = (18 + 130 * rain) * clamp(h / 400, 0.5, 2) * wide;
     g.lineCap = 'round';
     for (let i = 0; i < count; i++) {
-      const near = noise(i, 5), y = part(noise(i, 2) + time * (0.9 + near * 0.7) * 400 / h);
-      const x = part(noise(i, 1) - y * 0.06) * w, top = y * h, length = 9 + 13 * near;
+      const near = noise(i, 5), y = part(noise(i, 2) + time * (0.9 + near * 0.7) * (0.55 + 0.6 * rain) * 400 / h);
+      const x = part(noise(i, 1) - y * 0.06) * w, top = y * h, length = 4 + 20 * rain * (0.5 + near);
       g.lineWidth = 0.7 + 0.8 * near;
       g.strokeStyle = `rgba(222,238,250,${((60 + 90 * near) / 255 * fade(y)).toFixed(3)})`;
       g.beginPath();
@@ -56,11 +94,11 @@ export function draw(g, effect, heavy, w, h, time, warm = false) {
       g.fillRect(0, 0, w, h);
     }
   } else if (effect === 'snow') {
-    for (let i = 0; i < 56 * wide; i++) {
+    for (let i = 0; i < (16 + 110 * fall) * wide; i++) {
       const near = noise(i, 5), y = part(noise(i, 2) + time * (0.05 + near * 0.05));
       g.fillStyle = `rgba(255,255,255,${(0.82 * fade(y)).toFixed(3)})`;
       g.beginPath();
-      g.arc(noise(i, 1) * w + Math.sin(time * 0.8 + i) * 10, y * h, 1.2 + 1.8 * near, 0, 7);
+      g.arc(noise(i, 1) * w + Math.sin(time * 0.8 + i) * 10, y * h, 1.1 + (1.2 + 1.4 * fall) * near, 0, 7);
       g.fill();
     }
   } else if (effect === 'fog') {
@@ -77,44 +115,21 @@ export function draw(g, effect, heavy, w, h, time, warm = false) {
       g.restore();
     }
   }
+  if (moon && full) drawMoon(g, moon, shade, w, h);
 }
 
-/** Nuoc tren mep cac the (RimView.kt): hat ban toe o mep tren, giot dong o mep duoi roi roi xuong. */
-export function drawRim(g, sky, boxes, time) {
-  const dot = (x, y, rx, ry, color) => { g.fillStyle = color; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); };
-  const drop = (x, y, size, a) => {
-    dot(x, y + size * 0.2, size, size * 1.1, `rgba(226,238,248,${(0.37 * a).toFixed(3)})`);
-    dot(x, y - size * 0.2, size * 0.7, size * 0.5, `rgba(20,32,48,${(0.31 * a).toFixed(3)})`);
-    dot(x + size * 0.15, y + size * 0.72, size * 0.34, size * 0.34, `rgba(255,255,255,${(0.88 * a).toFixed(3)})`);
-  };
-  const power = sky.rain || 0.3, FALL = 0.22, GRAVITY = 620;
-  boxes.forEach((box, card) => {
-    const left = box.left + 20, width = box.right - box.left - 40, count = Math.floor(width / 24);
-    for (let i = 0; i < count; i++) {
-      const id = card * 100 + i;
-      if (noise(id, 1) > 0.35 + 0.5 * power) continue;
-      const period = (9 - 5 * power) * (0.6 + 0.9 * noise(id, 2)), phase = part(time / period + noise(id, 3));
-      const x = left + (i + 0.2 + 0.6 * noise(id, 4)) / count * width, size = 1.8 + 1.7 * noise(id, 5), fall = (phase - 1) * period + FALL;
-      if (fall < 0) drop(x, box.bottom, size * (0.35 + 0.65 * phase), 1);
-      else drop(x, box.bottom + 0.5 * GRAVITY * fall * fall, size * 0.85, 1 - fall / FALL);
-    }
-    for (let i = 0; sky.rain && i < Math.floor(width / 360 * (5 + 17 * sky.rain)); i++) {
-      const id = 5000 + card * 100 + i, period = 0.45 + 0.7 * noise(id, 1), turn = time / period + noise(id, 2), age = part(turn) * period;
-      if (age > 0.3) continue;
-      const hit = id * 31 + Math.floor(turn), x = left + noise(hit, 3) * width;
-      for (let k = 0; k < 4; k++) {
-        const up = (38 + 52 * noise(hit, 20 + k)) * age - 0.5 * GRAVITY * age * age, r = 0.5 + 0.5 * noise(hit, 30 + k);
-        if (up >= 0) dot(x + (noise(hit, 10 + k) - 0.5) * 95 * age, box.top - up, r, r, `rgba(235,243,250,${(0.75 * (1 - age / 0.3)).toFixed(3)})`);
-      }
-    }
-  });
-}
-
-let canvas = null, rim = null, paint = null, simple = false;
+let canvas = null, rim = null, water = null, paint = null, simple = false;
+let paper = { colors: [''] };
 let now = null, back = null, inside = false, paused = false, frame = 0, last = 0, timer = 0, still = false, late = 0, drawn = false;
-const page = () => document.getElementById('weather');
+/** Tab dang mo. */
+const page = () => document.getElementById(document.querySelector('nav [aria-current=page]')?.dataset.tab ?? 'weather');
 const layer = (name) => { const c = document.createElement('canvas'); c.className = name; c.setAttribute('aria-hidden', 'true'); return c; };
-const hour = () => new Date().getHours();
+/** Kieu nen dac ve trong o tranh cua tab do; tab cai dat khong co tranh thi troi chay tren nen giay. */
+const framed = () => inside && canvas.parentElement !== document.body;
+function settle() {
+  const home = (inside && page().querySelector('.art')) || document.body;
+  if (canvas.parentElement !== home) home.append(canvas);
+}
 
 /** Canvas da dung cho GPU thi khong ve 2D duoc nua nen doi cach ve la phai thay canvas. */
 function newCanvas(gpu) {
@@ -133,30 +148,39 @@ function fit(target, limit) {
   if (target.width !== width || target.height !== height) { target.width = width; target.height = height; }
   return [w, h, scale];
 }
-/** Chi chay khi that su nhin thay: dung tab, cua so dang mo, khong bi hop thoai che, tranh chua cuon khuat. */
+/** Chi chay khi that su nhin thay: cua so dang mo, khong bi hop thoai che, tranh chua cuon khuat. */
 function seen() {
   if (isEmpty(now) || paused || document.hidden || document.querySelector('dialog[open]')) return false;
-  const tab = page();
-  if (!tab.clientHeight || getComputedStyle(tab).visibility === 'hidden') return false;
   return canvas.clientHeight > 0 && canvas.getBoundingClientRect().bottom > 0;
 }
+let corners = new WeakMap();
+function corner(card) {
+  if (!corners.has(card)) corners.set(card, parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0);
+  return corners.get(card);
+}
+/** Cac the tren trang dang mo, toa do tinh tu goc trang nen cuon thi giot nuoc di theo. */
 function rims(time) {
-  const [w, h, scale] = fit(rim, 2e6), g = rim.getContext('2d'), tab = page().getBoundingClientRect();
+  const [w, h, scale] = fit(rim, 2e6), g = rim.getContext('2d'), tab = page(), area = tab.getBoundingClientRect(), nav = document.querySelector('nav');
+  const left = area.left, top = area.top - tab.scrollTop, floor = getComputedStyle(nav).position === 'fixed' ? nav.getBoundingClientRect().top : h;
+  const from = Math.max(0, area.top), to = Math.min(h, area.bottom, floor);
   g.setTransform(scale, 0, 0, scale, 0, 0);
   g.clearRect(0, 0, w, h);
+  const boxes = [...tab.querySelectorAll('.card')].filter((c) => !c.parentElement.closest('.card')).map((card) => [card, card.getBoundingClientRect()]).filter(([, b]) => b.width > 60 && b.height > 10)
+    .map(([key, b]) => ({ key, x: b.left - left, y: b.top - top, w: b.width, h: b.height, r: corner(key) }));
   g.save();
   g.beginPath();
-  g.rect(tab.left, Math.max(0, tab.top), tab.width, Math.min(h, tab.bottom) - Math.max(0, tab.top));
+  g.rect(left, from, area.width, Math.max(0, to - from));
   g.clip();
-  drawRim(g, now, [...page().querySelectorAll('.card')].map((c) => c.getBoundingClientRect()).filter((b) => b.width > 60 && b.bottom > 0 && b.top < h), time);
+  g.translate(left, top);
+  water.draw(g, now, boxes, { top: from - top, bottom: to - top, width: w }, time);
   g.restore();
 }
 function tick(at) {
   frame = 0;
-  const tab = page(), shown = tab.clientHeight > 0 && getComputedStyle(tab).visibility !== 'hidden';
-  canvas.style.visibility = shown && !isEmpty(now) ? 'visible' : 'hidden';
-  const wetRim = !inside && !simple && now && (now.rain > 0 || now.wet);
-  rim.style.visibility = shown && wetRim ? 'visible' : 'hidden';
+  settle();
+  canvas.style.visibility = isEmpty(now) ? 'hidden' : 'visible';
+  const wetRim = !inside && !simple && rimBusy(now);
+  rim.style.visibility = wetRim ? 'visible' : 'hidden';
   if (!seen()) return;
   // 30 khung hinh moi giay la du muot ma do ton may
   if (at - last >= 30) {
@@ -170,42 +194,46 @@ function tick(at) {
       late = drawn && gap > 90 && gap < 400 ? late + 1 : Math.max(0, late - 1);
       if (late > 60 || drawn === null) { simple = true; newCanvas(false); return wake(); }
       const [w, h] = fit(canvas, 1.4e6);
-      done = drawn = paint(now, back, w, h, time, { full: !inside, light: inside ? canvas.parentElement.dataset.light : 'day', ready: () => { last = 0; wake(); } });
+      const boxed = framed();
+      done = drawn = paint(now, inside && !boxed ? paper : back, w, h, time, { full: !boxed, light: boxed ? canvas.parentElement.dataset.light : 'day', ready: () => { last = 0; wake(); } });
     } else {
       const [w, h, scale] = fit(canvas, 4e6), g = canvas.getContext('2d');
       g.setTransform(scale, 0, 0, scale, 0, 0);
-      draw(g, now.effect, now.heavy, w, h, time, now.warm);
+      draw(g, now, w, h, time, !framed());
     }
-    if (wetRim) rims(time);
+    if (wetRim) rims(at / 1000);
     if (still && done) return;
   }
   // Nang, suong, may doi cham nen ve thua hon
-  if (['sun', 'fog', 'clouds'].includes(now.effect) && !now.gale && !now.wet) { clearTimeout(timer); timer = setTimeout(wake, 50); } else wake();
+  if (['sun', 'fog', 'clouds'].includes(now.effect) && !now.gale && !now.wet && !now.damp) { clearTimeout(timer); timer = setTimeout(wake, 50); } else wake();
 }
 function wake() {
   if (canvas && !frame) frame = requestAnimationFrame(tick);
 }
 
-/** Dat hieu ung [sky] (tu skyOf, null la khong co gi). Kieu nen dac ve trong o tranh, kieu nen anh ve kin man hinh sau cac the; [behind] la canh phia sau, xem kinh-mua.js. */
-export function showSky(sky, framed, behind) {
+/** Dat hieu ung [sky] (tu skyOf, null la khong co gi). [skinned] la kieu nen dac; [behind] la canh phia sau, xem kinh-mua.js. */
+export function showSky(sky, skinned, behind) {
   if (!canvas) {
     rim = layer('rim');
+    water = new Rim();
     document.body.append(rim);
     newCanvas(true);
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
     const judge = () => { still = calm.matches || (navigator.hardwareConcurrency ?? 8) <= 2 || (navigator.deviceMemory ?? 8) <= 2; last = 0; wake(); };
     calm.addEventListener('change', judge);
     judge();
-    new MutationObserver(wake).observe(page(), { attributes: true, attributeFilter: ['class', 'hidden'] });
+    new MutationObserver(() => { last = 0; wake(); }).observe(document.querySelector('nav'), { attributes: true, subtree: true, attributeFilter: ['aria-current'] });
     document.addEventListener('visibilitychange', wake);
     document.addEventListener('close', wake, true); // hop thoai vua dong
     document.addEventListener('scroll', () => { if (still) last = 0; wake(); }, true);
     addEventListener('resize', () => { last = 0; wake(); });
   }
-  const home = framed ? page().querySelector('.art') : document.body;
-  if (canvas.parentElement !== home) home.append(canvas);
   now = sky;
-  inside = framed;
+  inside = skinned;
+  corners = new WeakMap(); // kieu giao dien co the vua doi
+  const ground = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  if (paper.colors[0] !== ground) paper = { colors: [ground, ground] };
+  settle();
   if (JSON.stringify(back) !== JSON.stringify(behind)) back = behind; // cung canh thi khong nap lai anh len GPU
   last = 0;
   wake();
@@ -221,7 +249,7 @@ let still2d = null, stillPaint = null;
 export async function skyStill(sky, behind, w, h, seed) {
   if (isEmpty(sky)) return null;
   // Chu tren widget nho nen giot thua hon trong app cho de doc
-  const fewer = { ...sky, rain: sky.rain * 0.6 }, time = moment(sky, seed), scale = Math.min(2, Math.max(1, devicePixelRatio || 1));
+  const fewer = { ...sky, rain: sky.rain * 0.75 }, time = moment(sky, seed), scale = Math.min(2, Math.max(1, devicePixelRatio || 1));
   const out = layer('sky-still');
   out.width = Math.round(w * scale);
   out.height = Math.round(h * scale);
@@ -241,6 +269,6 @@ export async function skyStill(sky, behind, w, h, seed) {
     stillPaint = null;
   }
   g.scale(scale, scale);
-  draw(g, sky.effect, sky.heavy, w, h, time, sky.warm);
+  draw(g, sky, w, h, time, false);
   return out;
 }

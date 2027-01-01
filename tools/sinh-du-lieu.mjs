@@ -129,6 +129,18 @@ export const DEP = ${JSON.stringify(DEP, null, 1)};
 writeFileSync(join(here, '../src/js/du-lieu.js'), out);
 console.log(`${TRANH.length} tranh, ${HINH.length} hinh nen, ${Object.keys(MAU).length} bo mau, ${TUC_NGU.length} cau, nhac ${Object.keys(NHAC)}, dep ${Object.keys(DEP)}`);
 
+// Mat troi, mat trang ve san trong tranh, va tranh von la canh dem
+const lamps = kotlin('PictureLights'), DEN = Object.fromEntries([...lamps.matchAll(/R\.drawable\.(\w+) to intArrayOf\((\d+), (\d+), (\d+)\)/g)].map((m) => [m[1], m.slice(2).map(Number)]));
+const DARK = [...between(lamps, 'val DARK = setOf(', ')').matchAll(/R\.drawable\.(\w+)/g)].map((m) => m[1]);
+if (Object.keys(DEN).length < 50 || DARK.length < 5) throw new Error('Khong doc duoc PictureLights.kt');
+writeFileSync(join(here, '../src/js/den-tranh.js'), `// Tep nay do tools/sinh-du-lieu.mjs sinh ra tu ban Android, dung sua tay.
+
+/** Mat troi, mat trang ve san trong tranh: tam va ban kinh theo phan nghin be rong anh. */
+export const DEN = ${JSON.stringify(DEN)};
+/** Tranh von la canh dem. */
+export const TRANH_DEM = ${JSON.stringify(DARK)};
+`);
+
 // Hieu ung troi: doi shader cua Android (AGSL) sang WebGL, de ba ban luon ve giong nhau
 const agsl = between(kotlin('SkyShader'), 'const val CODE = """', '"""').split('\n').map((line) => line.slice(12)).join('\n').trim();
 const glsl = agsl
@@ -138,12 +150,13 @@ const glsl = agsl
   // Trinh duyet dich ca shader mat hon 10 giay; moi lan chi dich dung hieu ung dang can (hang so do kinh-mua.js dien)
   .replace('uniform float kind;\n', '')
   .replace('if (gale > 0.0) o = leaves', 'if (GALE) o = leaves').replace('if (gale > 0.0) {', 'if (GALE) {')
-  .replace('if (rain > 0.0 || wet > 0.5) o = pane', 'if (PANE) o = pane')
+  .replace('if (rain > 0.0 || wet > 0.5 || damp > 0.0) o = pane', 'if (PANE) o = pane')
+  .replace('if (snow > 0.0) o = landed', 'if (SNOW) o = landed').replace('if (frost > 0.0) o = rime', 'if (FROST) o = rime')
   // Cua so khong co thanh trang thai nen khong can mo dan o mep
   .replace(/float edge = mix\(1\.0, smoothstep.*\n/, 'float edge = 1.0;\n')
   .replace(/return half4\(half3\((.*)\), half\(o\.a\)\);/, 'result = vec4($1, o.a);')
   .replace(/\b(?:float|half)([234])\b/g, 'vec$1')
   .replace(/(uniform sampler2D blurredMap;\n)/, '$1uniform float screenHeight;\nout vec4 result;\nvec4 photoAt(vec2 p) { return textureLod(photoMap, p / (size * density), 0.0); }\nvec4 blurredAt(vec2 p) { return textureLod(blurredMap, p / (size * density), 0.0); }\n');
-for (const need of ['if (GALE) o', 'if (GALE) {', 'if (PANE) o', 'textureLod(photoMap']) if (!glsl.includes(need)) throw new Error(`Shader Android da doi, khong tim thay: ${need}`);
+for (const need of ['if (GALE) o', 'if (GALE) {', 'if (PANE) o', 'if (SNOW) o', 'if (FROST) o', 'textureLod(photoMap']) if (!glsl.includes(need)) throw new Error(`Shader Android da doi, khong tim thay: ${need}`);
 for (const left of ['uniform float kind', 'half', '.eval(', 'uniform shader']) if (glsl.includes(left)) throw new Error(`Shader con sot cu phap Android: ${left}`);
 writeFileSync(join(here, '../src/js/troi-shader.js'), `// Tep nay do tools/sinh-du-lieu.mjs sinh ra tu SkyShader.kt cua ban Android, dung sua tay.\nexport const SHADER = ${JSON.stringify(`precision highp float;\n${glsl}\n`).replaceAll('\\n', '\\n\\\n')};\n`);
