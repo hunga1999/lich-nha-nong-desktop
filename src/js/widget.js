@@ -178,12 +178,12 @@ function page(step) {
       events.length > 0 && row('remind', events.slice(0, 2).map((e) => `🔔 ${L.eventTitle(e)}`).join('\n')),
       el('div', { className: 'opt advice' }, el('div', {}, text('b', 'NÊN LÀM', 'green'), sentence(a.good)), el('div', {}, text('b', 'NÊN TRÁNH', 'red'), sentence(a.bad))),
       row('way', `Hỷ thần: ${a.joy} · Tài thần: ${a.wealth}\nHợp: ${a.friends} · Xung: ${a.clash}`), row('term', L.solarTermLine(date)),
-      row('sky', `${forecast ? `Mặt trời ${forecast.sunrise} – ${forecast.sunset} · UV ${forecast.uv}\n` : ''}${L.moon(lunar.day)}`),
+      row('sunmoon', `${forecast ? `Mặt trời ${forecast.sunrise} – ${forecast.sunset} · UV ${forecast.uv}\n` : ''}${L.moon(lunar.day)}`),
       history && row('history', `Ngày này ${history}`)));
 }
 /** Khong du cho thi an han muc kem quan trong truoc, khong de dong nao bi cat ngang. */
 function fit(paper) {
-  for (const name of ['sky', 'history', 'way', 'term', 'advice', 'quote', 'remind', 'holidayname']) {
+  for (const name of ['sunmoon', 'history', 'way', 'term', 'advice', 'quote', 'remind', 'holidayname']) {
     if (paper.scrollHeight <= paper.clientHeight + 1) return;
     paper.querySelector(`.${name}`)?.remove();
   }

@@ -251,3 +251,8 @@ test('đường nhiệt độ mượt, đi qua mọi giờ', () => {
   assert.equal(path.match(/C/g).length, 5);
   assert.doesNotMatch(path, /NaN/);
 });
+
+test('chữ trên widget không dùng trùng tên lớp với lớp vẽ hiệu ứng', () => {
+  const widget = readFileSync(new URL('../src/js/widget.js', import.meta.url), 'utf8');
+  for (const name of ['sky', 'rim']) assert.doesNotMatch(widget, new RegExp(`(row\\(|className: |, )'${name}'`), name);
+});
